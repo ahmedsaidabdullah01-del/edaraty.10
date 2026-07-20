@@ -1,0 +1,2305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام إدارة المدرسة</title>
+<meta name="description" content="نظام إدارة مدرسي متكامل: الطلبة، المعلمون، الحضور، العلامات، الواجبات، التقارير والشهادات.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#127979;</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   css/tokens.css
+   ============================================================ */
+/* ============================================================
+   tokens.css — الألوان والخطوط والأساسيات المشتركة
+   ============================================================ */
+:root{
+  --ink:#0d3b45; --ink-2:#12525f; --ink-soft:#e6f0f1;
+  --amber:#c8811d; --amber-soft:#fdf3e2;
+  --bg:#f7f5f0; --surface:#ffffff; --line:#e3ddd2;
+  --text:#1d2b2e; --muted:#66787c;
+  --ok:#1f7a4d; --ok-soft:#e6f4ec;
+  --warn:#a86a12; --warn-soft:#fdf1de;
+  --bad:#a6303a; --bad-soft:#fbe9ea;
+  --info:#2b5f8a; --info-soft:#e8f0f7;
+  --radius:14px;
+  --shadow:0 1px 2px rgba(13,59,69,.06),0 8px 24px -12px rgba(13,59,69,.18);
+}
+html[data-theme="dark"]{
+  --ink:#5fd0dd; --ink-2:#8ae0ea; --ink-soft:#122b31;
+  --amber:#e5a94f; --amber-soft:#2b2213;
+  --bg:#0c1618; --surface:#111f22; --line:#1e3238;
+  --text:#e6eff0; --muted:#8ea7ab;
+  --ok:#5cc98d; --ok-soft:#13291f;
+  --warn:#e0ab55; --warn-soft:#2a2113;
+  --bad:#e3737d; --bad-soft:#2c1518;
+  --info:#7db4e0; --info-soft:#132330;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4{font-family:'Cairo','Segoe UI',Tahoma,sans-serif;font-weight:700;line-height:1.3}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit;text-decoration:none}
+code{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:.85em;
+  background:var(--ink-soft);padding:.1rem .35rem;border-radius:5px}
+::selection{background:var(--ink);color:#fff}
+
+/* أدوات مساعدة */
+.tabular{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.grid{display:grid;gap:1rem}
+.row{display:flex;align-items:center;gap:.6rem}
+.between{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.xsmall{font-size:.76rem}
+.center{text-align:center}
+.mt{margin-top:1rem}
+.mt2{margin-top:1.6rem}
+.wrap{max-width:1220px;margin:0 auto;padding:1.4rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .9rem}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+
+/* حركات */
+@keyframes pop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.up{animation:up .4s ease both}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ============================================================
+   css/components.css
+   ============================================================ */
+/* ============================================================
+   components.css — الأزرار والحقول والبطاقات والجداول والنوافذ
+   ============================================================ */
+
+/* ---------- الأزرار ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.55rem 1.1rem;border-radius:10px;border:1px solid transparent;
+  background:var(--ink);color:#fff;font-weight:600;cursor:pointer;
+  transition:transform .12s ease,filter .15s ease,background .15s ease;white-space:nowrap}
+html[data-theme="dark"] .btn{color:#06171a}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--ink-soft),0 0 0 5px var(--ink)}
+.btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}
+.btn-ghost:hover{background:var(--ink-soft);border-color:var(--ink)}
+.btn-accent{background:var(--amber);color:#fff}
+html[data-theme="dark"] .btn-accent{color:#1e1608}
+.btn-danger{background:var(--bad);color:#fff}
+.btn-sm{padding:.32rem .7rem;font-size:.82rem;border-radius:8px}
+.btn-icon{padding:.4rem;width:34px;height:34px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- الحقول ---------- */
+.field{display:block;margin-bottom:.9rem}
+.field>span{display:block;font-size:.82rem;font-weight:600;color:var(--muted);margin-bottom:.35rem}
+.input{width:100%;padding:.55rem .8rem;border:1px solid var(--line);
+  border-radius:10px;background:var(--surface);outline:none;transition:border .15s,box-shadow .15s}
+.input:focus{border-color:var(--ink);box-shadow:0 0 0 3px var(--ink-soft)}
+textarea.input{min-height:90px;resize:vertical}
+select.input{cursor:pointer}
+.hint{font-size:.75rem;color:var(--muted);margin-top:.25rem}
+.err{font-size:.78rem;color:var(--bad);margin-top:.3rem;display:none}
+.err.show{display:block}
+
+/* ---------- البطاقات والشارات ---------- */
+.card{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow)}
+.pad{padding:1.25rem}
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.15rem .6rem;
+  border-radius:999px;font-size:.75rem;font-weight:600;border:1px solid transparent}
+.b-ok{background:var(--ok-soft);color:var(--ok)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-bad{background:var(--bad-soft);color:var(--bad)}
+.b-info{background:var(--info-soft);color:var(--info)}
+.b-ink{background:var(--ink-soft);color:var(--ink)}
+
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--ink-soft);color:var(--ink);
+  display:grid;place-items:center;font-weight:700;font-size:.8rem;flex:0 0 auto}
+.crest{width:42px;height:42px;border-radius:12px;background:var(--ink);color:#fff;
+  display:grid;place-items:center;font-family:'Cairo';font-weight:900;font-size:1.05rem}
+html[data-theme="dark"] .crest{color:#06171a}
+
+/* العنصر المميّز: خطوط دفتر السجل */
+.ledger{position:relative;overflow:hidden}
+.ledger::after{content:"";position:absolute;inset:auto 0 0 0;height:62%;pointer-events:none;
+  background:repeating-linear-gradient(to bottom,transparent 0 21px,
+    color-mix(in srgb,var(--ink) 12%,transparent) 21px 22px);opacity:.5}
+
+/* ---------- بطاقات الإحصاء ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.1rem;box-shadow:var(--shadow)}
+.stat .n{font-family:'Cairo';font-size:2rem;font-weight:900;line-height:1.1}
+.stat .l{color:var(--muted);font-size:.85rem;margin-top:.15rem}
+.stat .ic{float:left;font-size:1.35rem;opacity:.55}
+
+/* ---------- الجداول ---------- */
+.tablecard{background:var(--surface);border:1px solid var(--line);
+  border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.toolbar{display:flex;gap:.6rem;padding:.85rem;border-bottom:1px solid var(--line);
+  flex-wrap:wrap;align-items:center}
+.toolbar .input{width:auto;min-width:200px;flex:1}
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th{text-align:right;padding:.7rem .8rem;background:var(--bg);color:var(--muted);
+  font-size:.78rem;font-weight:700;white-space:nowrap;border-bottom:1px solid var(--line);
+  cursor:pointer;user-select:none}
+th.nosort{cursor:default}
+th .ar{opacity:.45;font-size:.7rem}
+td{padding:.6rem .8rem;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:var(--ink-soft)}
+tbody tr:last-child td{border-bottom:none}
+.empty{padding:2.6rem;text-align:center;color:var(--muted)}
+.pager{display:flex;align-items:center;justify-content:space-between;
+  padding:.7rem .9rem;border-top:1px solid var(--line);flex-wrap:wrap;gap:.6rem}
+
+/* ---------- النوافذ المنبثقة ---------- */
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:1rem;
+  background:rgba(8,26,30,.55);backdrop-filter:blur(3px);overflow-y:auto}
+.modal.on{display:grid}
+.mbox{background:var(--surface);border-radius:16px;width:100%;max-width:600px;
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.5);animation:up .22s ease both;
+  max-height:92vh;display:flex;flex-direction:column}
+.mhead{padding:1rem 1.2rem;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center}
+.mbody{padding:1.2rem;overflow-y:auto}
+.mfoot{padding:.9rem 1.2rem;border-top:1px solid var(--line);
+  display:flex;gap:.6rem;justify-content:flex-start}
+
+/* ---------- التنبيهات ---------- */
+#toasts{position:fixed;bottom:1.1rem;left:1.1rem;z-index:200;
+  display:flex;flex-direction:column;gap:.5rem}
+.toast{background:var(--surface);border:1px solid var(--line);border-right:4px solid var(--ok);
+  padding:.7rem 1rem;border-radius:10px;box-shadow:var(--shadow);
+  animation:up .2s ease both;max-width:330px;font-size:.9rem}
+.toast.bad{border-right-color:var(--bad)}
+
+/* ---------- شبكات الرصد ---------- */
+.attrow{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.55rem .8rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.segs{display:flex;gap:.25rem;background:var(--bg);padding:.2rem;
+  border-radius:10px;border:1px solid var(--line)}
+.seg{padding:.28rem .6rem;border-radius:8px;font-size:.8rem;font-weight:600;
+  cursor:pointer;color:var(--muted);border:none;background:transparent}
+.seg.on[data-s=PRESENT]{background:var(--ok);color:#fff}
+.seg.on[data-s=ABSENT]{background:var(--bad);color:#fff}
+.seg.on[data-s=LATE]{background:var(--warn);color:#fff}
+.seg.on[data-s=EXCUSED]{background:var(--info);color:#fff}
+.scoreinput{width:78px;text-align:center;padding:.3rem;border:1px solid var(--line);
+  border-radius:8px;background:var(--surface);font-variant-numeric:tabular-nums}
+.scoreinput:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px var(--ink-soft)}
+.scoreinput.over{border-color:var(--bad);background:var(--bad-soft)}
+
+/* ---------- الأشرطة البيانية ---------- */
+.bar{height:9px;background:var(--ink-soft);border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--ink);border-radius:99px}
+.barlist>div{margin-bottom:.75rem}
+
+/* ============================================================
+   css/layout.css
+   ============================================================ */
+/* ============================================================
+   layout.css — الصفحة الرئيسية، الدخول، هيكل اللوحة، الشهادة، الطباعة
+   ============================================================ */
+
+/* ---------- الصفحة الرئيسية ---------- */
+.home{min-height:100vh;display:flex;flex-direction:column;
+  background:radial-gradient(1100px 520px at 80% -8%,var(--ink-soft),transparent 65%),var(--bg)}
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 1.4rem;max-width:1220px;margin:0 auto;width:100%}
+.brand{display:flex;align-items:center;gap:.7rem}
+.portals{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:2rem}
+@media(max-width:900px){.portals{grid-template-columns:1fr}}
+.portal{background:var(--surface);border:1px solid var(--line);border-radius:18px;
+  padding:1.6rem;cursor:pointer;text-align:right;box-shadow:var(--shadow);
+  transition:transform .18s,box-shadow .18s,border-color .18s;
+  min-height:210px;display:flex;flex-direction:column}
+.portal:hover{transform:translateY(-4px);border-color:var(--ink);
+  box-shadow:0 18px 40px -20px rgba(13,59,69,.45)}
+.portal .ic{width:54px;height:54px;border-radius:15px;display:grid;place-items:center;
+  font-size:1.6rem;background:var(--ink-soft);color:var(--ink);margin-bottom:.9rem}
+.portal h3{font-size:1.25rem;margin-bottom:.3rem}
+.portal p{color:var(--muted);font-size:.9rem;flex:1}
+.portal .go{margin-top:.8rem;color:var(--ink);font-weight:700;font-size:.88rem}
+.subportals{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;
+  margin-top:1rem;animation:pop .25s ease}
+.sub{border:1px dashed var(--line);border-radius:12px;padding:.85rem;
+  background:var(--bg);cursor:pointer;transition:.15s}
+.sub:hover{border-color:var(--amber);border-style:solid;background:var(--amber-soft)}
+.sub b{display:block;font-family:'Cairo'}
+
+/* ---------- صفحة الدخول ---------- */
+.loginwrap{min-height:100vh;display:grid;place-items:center;padding:1.4rem;
+  background:radial-gradient(900px 480px at 50% 0%,var(--ink-soft),transparent 60%),var(--bg)}
+.loginbox{width:100%;max-width:410px}
+
+/* ---------- هيكل لوحة التحكم ---------- */
+.shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+.side{background:var(--surface);border-left:1px solid var(--line);padding:1.1rem .8rem;
+  display:flex;flex-direction:column;gap:.2rem}
+.side .who{padding:.6rem .7rem 1rem;border-bottom:1px solid var(--line);margin-bottom:.7rem}
+.nav{display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;border-radius:10px;
+  cursor:pointer;color:var(--muted);font-weight:600;font-size:.92rem;transition:.14s}
+.nav:hover{background:var(--ink-soft);color:var(--ink)}
+.nav.active{background:var(--ink);color:#fff}
+html[data-theme="dark"] .nav.active{color:#06171a}
+.nav .ni{width:20px;text-align:center}
+.main{min-width:0;display:flex;flex-direction:column}
+.head{display:flex;align-items:center;justify-content:space-between;gap:1rem;
+  padding:.9rem 1.2rem;border-bottom:1px solid var(--line);
+  background:var(--surface);position:sticky;top:0;z-index:20}
+.content{padding:1.4rem;flex:1}
+.backdrop{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:55}
+.backdrop.on{display:block}
+#burger{display:none}
+
+@media(max-width:920px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;top:0;bottom:0;right:0;z-index:60;width:250px;
+    transform:translateX(100%);transition:transform .22s}
+  .side.open{transform:none}
+  #burger{display:inline-flex}
+}
+
+/* ---------- الشهادة ---------- */
+.cert{background:#fff;color:#1d2b2e;border:2px solid #0d3b45;border-radius:10px;
+  padding:2rem;max-width:820px;margin:0 auto}
+.cert .frame{border:1px solid #c8811d;border-radius:6px;padding:1.7rem}
+.cert h2{font-size:1.7rem;text-align:center;color:#0d3b45}
+.cert table{font-size:.92rem}
+.cert th{background:#f1efe9;color:#5a6b6e;cursor:default}
+.cert td,.cert th{border-bottom:1px solid #e3ddd2}
+.cert tbody tr:hover{background:transparent}
+.sigs{display:flex;justify-content:space-between;margin-top:2.4rem;
+  font-size:.85rem;text-align:center}
+.sigs div{min-width:150px}
+.sigline{border-top:1px solid #9aa8aa;margin-top:2.2rem;padding-top:.35rem}
+.certbox{flex:1;min-width:130px;border:1px solid #e3ddd2;border-radius:8px;
+  padding:.7rem;text-align:center}
+.certbox .v{font-family:'Cairo';font-size:1.5rem;font-weight:900}
+
+/* ---------- الطباعة ---------- */
+@media print{
+  body{background:#fff}
+  .side,.head,.toolbar,.pager,.noprint,#toasts,.backdrop{display:none!important}
+  .shell{display:block}
+  .content{padding:0}
+  .card,.tablecard{box-shadow:none;border:none}
+  .cert{border-color:#0d3b45;max-width:none}
+  a[href]::after{content:""}
+}
+
+</style>
+</head>
+<body>
+
+<div id="root"></div>
+
+<div class="modal" id="modal"></div>
+<div id="toasts"></div>
+
+<noscript>
+  <div style="padding:2rem;text-align:center;font-family:sans-serif">
+    هذا النظام يحتاج إلى تفعيل JavaScript في المتصفح.
+  </div>
+</noscript>
+
+<script>
+
+/* ============================================================
+   js/store.js
+   ============================================================ */
+/* ============================================================
+   store.js — طبقة التخزين
+   يستخدم localStorage (يعمل على GitHub Pages ومن ملف محلي).
+   إن كان التخزين معطّلاً (وضع التصفح الخاص) يعمل من الذاكرة لهذه الجلسة.
+   ============================================================ */
+var Store = (function () {
+  var DB_KEY = 'sms:db:v1';
+  var SESSION_KEY = 'sms:session';
+  var memory = {};
+  var usingMemory = false;
+
+  function available() {
+    try {
+      var k = '__t';
+      window.localStorage.setItem(k, '1');
+      window.localStorage.removeItem(k);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+  var HAS_LS = available();
+  if (!HAS_LS) usingMemory = true;
+
+  function readRaw(key) {
+    if (HAS_LS) { try { return window.localStorage.getItem(key); } catch (e) { } }
+    return memory[key] || null;
+  }
+  function writeRaw(key, value) {
+    if (HAS_LS) {
+      try { window.localStorage.setItem(key, value); return true; }
+      catch (e) { usingMemory = true; }
+    }
+    memory[key] = value;
+    return false;
+  }
+  function removeRaw(key) {
+    if (HAS_LS) { try { window.localStorage.removeItem(key); } catch (e) { } }
+    delete memory[key];
+  }
+
+  return {
+    /* قاعدة البيانات */
+    loadDB: function () {
+      var raw = readRaw(DB_KEY);
+      if (!raw) return null;
+      try {
+        var db = JSON.parse(raw);
+        return db && db.students ? db : null;
+      } catch (e) { return null; }
+    },
+    saveDB: function (db) { return writeRaw(DB_KEY, JSON.stringify(db)); },
+    clearDB: function () { removeRaw(DB_KEY); },
+
+    /* الجلسة */
+    getSession: function () {
+      var raw = readRaw(SESSION_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    },
+    setSession: function (s) { writeRaw(SESSION_KEY, JSON.stringify(s)); },
+    clearSession: function () { removeRaw(SESSION_KEY); },
+
+    /* السمة (فاتح/ليلي) */
+    getTheme: function () { return readRaw('sms:theme') || 'light'; },
+    setTheme: function (t) { writeRaw('sms:theme', t); },
+
+    isMemoryOnly: function () { return usingMemory; }
+  };
+})();
+
+/* تطبيق السمة قبل الرسم لتفادي الوميض */
+document.documentElement.setAttribute('data-theme', Store.getTheme());
+function toggleTheme() {
+  var el = document.documentElement;
+  var next = el.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  el.setAttribute('data-theme', next);
+  Store.setTheme(next);
+}
+
+/* ============================================================
+   js/model.js
+   ============================================================ */
+/* ============================================================
+   model.js — الثوابت، المساعدات، الاستعلامات المحسوبة
+   ============================================================ */
+
+/* ---------- ثوابت المجال ---------- */
+var CATS = [
+  { k: 'FIRST_MONTH',  ar: 'الشهر الأول',  max: 15 },
+  { k: 'SECOND_MONTH', ar: 'الشهر الثاني', max: 15 },
+  { k: 'MIDTERM',      ar: 'النصفي',       max: 30 },
+  { k: 'FINAL_EXAM',   ar: 'النهائي',      max: 40 }
+];
+var CATMAX = {};
+CATS.forEach(function (c) { CATMAX[c.k] = c.max; });
+
+var ATT = {
+  PRESENT: { ar: 'حاضر',  cls: 'b-ok' },
+  ABSENT:  { ar: 'غائب',  cls: 'b-bad' },
+  LATE:    { ar: 'متأخر', cls: 'b-warn' },
+  EXCUSED: { ar: 'بعذر',  cls: 'b-info' }
+};
+
+var ROLE_AR = { ADMIN: 'مدير المدرسة', TEACHER: 'معلم', STUDENT: 'طالب', PARENT: 'ولي أمر' };
+var PASS_MARK = 50;
+
+/* ---------- مساعدات عامة ---------- */
+function $(s, r) { return (r || document).querySelector(s); }
+function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+function uid() { return Math.random().toString(36).slice(2, 10); }
+function esc(s) {
+  return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function today() { return new Date().toISOString().slice(0, 10); }
+function fmtDate(d) {
+  if (!d) return '—';
+  var x = new Date(d);
+  if (isNaN(x)) return '—';
+  return x.toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: '2-digit', day: '2-digit' });
+}
+function weekday(d) {
+  var x = new Date(d);
+  return isNaN(x) ? '—' : x.toLocaleDateString('ar-EG', { weekday: 'long' });
+}
+function initials(n) {
+  return String(n || '؟').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('');
+}
+function gradeLabel(total) {
+  return total >= 90 ? 'ممتاز' : total >= 80 ? 'جيد جداً' : total >= 70 ? 'جيد'
+       : total >= 60 ? 'مقبول' : total >= PASS_MARK ? 'ضعيف' : 'راسب';
+}
+
+/* ---------- قاعدة البيانات في الذاكرة ---------- */
+var DB = null;
+
+function initDB() {
+  DB = Store.loadDB();
+  if (!DB) { DB = buildSeed(); Store.saveDB(DB); }
+  return DB;
+}
+function saveDB() { Store.saveDB(DB); }
+
+/* ---------- استعلامات ---------- */
+function gradeName(id) { var g = DB.grades.find(function (x) { return x.id === id; }); return g ? g.name : '—'; }
+function sectionName(id) { var s = DB.sections.find(function (x) { return x.id === id; }); return s ? s.name : '—'; }
+function subjectName(id) { var s = DB.subjects.find(function (x) { return x.id === id; }); return s ? s.name : '—'; }
+function teacherName(id) { var t = DB.teachers.find(function (x) { return x.id === id; }); return t ? t.name : '—'; }
+function studentById(id) { return DB.students.find(function (x) { return x.id === id; }); }
+function teacherById(id) { return DB.teachers.find(function (x) { return x.id === id; }); }
+function parentById(id) { return DB.parents.find(function (x) { return x.id === id; }); }
+function sectionsOf(gradeId) { return DB.sections.filter(function (s) { return s.gradeId === gradeId; }); }
+function scoreOf(studentId, subjectId, cat) {
+  return DB.scores.find(function (x) {
+    return x.studentId === studentId && x.subjectId === subjectId && x.cat === cat;
+  });
+}
+
+/* مجموع علامات طالب في مبحث (من 100) */
+function studentTotal(studentId, subjectId) {
+  return DB.scores.reduce(function (sum, x) {
+    return (x.studentId === studentId && x.subjectId === subjectId) ? sum + (Number(x.score) || 0) : sum;
+  }, 0);
+}
+
+/* معدل الطالب عبر كل المباحث */
+function studentAverage(studentId) {
+  if (!DB.subjects.length) return 0;
+  var sum = DB.subjects.reduce(function (a, s) { return a + studentTotal(studentId, s.id); }, 0);
+  return sum / DB.subjects.length;
+}
+
+/* إحصاء حضور طالب */
+function attendanceStats(studentId) {
+  var c = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0 };
+  var n = 0;
+  DB.attendance.forEach(function (r) {
+    if (r.studentId === studentId) { c[r.status]++; n++; }
+  });
+  c.total = n;
+  c.rate = n ? Math.round(((c.PRESENT + c.LATE) / n) * 100) : 0;
+  return c;
+}
+
+/* نسبة حضور مجموعة طلبة */
+function groupAttendanceRate(studentIds) {
+  var set = {};
+  studentIds.forEach(function (id) { set[id] = 1; });
+  var total = 0, ok = 0;
+  DB.attendance.forEach(function (a) {
+    if (set[a.studentId]) { total++; if (a.status !== 'ABSENT') ok++; }
+  });
+  return total ? Math.round(ok / total * 100) : 0;
+}
+
+/* طلبة المعلم = طلبة الصفوف المسندة إليه */
+function teacherStudents(t) {
+  return DB.students.filter(function (s) { return t.gradeIds.indexOf(s.gradeId) !== -1; });
+}
+
+/* هل يملك المعلم صلاحية على هذا الصف؟ (فحص نطاق) */
+function teacherOwnsGrade(t, gradeId) { return t.gradeIds.indexOf(gradeId) !== -1; }
+
+/* واجبات صف معيّن */
+function homeworkForGrade(gradeId) {
+  return DB.homework.filter(function (h) { return h.gradeId === gradeId; })
+    .sort(function (a, b) { return a.due.localeCompare(b.due); });
+}
+
+/* ============================================================
+   js/seed.js
+   ============================================================ */
+/* ============================================================
+   seed.js — البيانات التجريبية الأولية
+   تُنشأ مرة واحدة عند أول تشغيل، ثم تُحفظ في المتصفح.
+   ============================================================ */
+function buildSeed() {
+  var db = {
+    school: {
+      name: 'مدرسة النهضة الأساسية',
+      principal: 'أ. سامي عبد الرحمن',
+      address: 'نابلس — شارع فيصل',
+      phone: '092345678',
+      email: 'info@alnahda.edu.ps',
+      year: '2025/2026',
+      description: 'مدرسة أساسية مختلطة تأسست عام 1998، تضم المرحلتين الابتدائية والإعدادية وتخدم أكثر من أربعمئة طالب وطالبة.'
+    },
+    grades: [], sections: [], subjects: [], teachers: [], students: [], parents: [],
+    attendance: [], scores: [], homework: [], announcements: [], notes: []
+  };
+
+  ['الصف الخامس', 'الصف السادس', 'الصف السابع', 'الصف الثامن'].forEach(function (n, i) {
+    var g = { id: 'g' + (i + 1), name: n, level: i + 5 };
+    db.grades.push(g);
+    ['أ', 'ب'].forEach(function (s) {
+      db.sections.push({ id: uid(), gradeId: g.id, name: s });
+    });
+  });
+
+  [['اللغة العربية', 'ARB'], ['الرياضيات', 'MTH'], ['العلوم', 'SCI'],
+   ['اللغة الإنجليزية', 'ENG'], ['التربية الإسلامية', 'ISL'], ['الاجتماعيات', 'SOC']]
+    .forEach(function (p, i) {
+      db.subjects.push({ id: 's' + (i + 1), name: p[0], code: p[1] });
+    });
+
+  var FN = ['أحمد', 'محمد', 'يوسف', 'عمر', 'ليان', 'سارة', 'مريم', 'رنا', 'خالد', 'زينة', 'آدم', 'هبة'];
+  var LN = ['عبد الله', 'الشريف', 'دراغمة', 'حمدان', 'أبو زيد', 'قاسم', 'النابلسي', 'عودة'];
+  var TN = ['نادية سليم', 'فادي حمدان', 'رغد الشريف', 'باسل عودة', 'منى قاسم', 'وسام دراغمة'];
+
+  TN.forEach(function (n, i) {
+    db.teachers.push({
+      id: 't' + (i + 1), name: n, username: 'teacher' + (i + 1), password: 'Teacher@1234',
+      mobile: '059910' + String(i).padStart(4, '0'),
+      subjectId: db.subjects[i].id,
+      gradeIds: [db.grades[i % 4].id, db.grades[(i + 1) % 4].id]
+    });
+  });
+
+  for (var i = 0; i < 40; i++) {
+    var g = db.grades[i % 4];
+    var secs = db.sections.filter(function (s) { return s.gradeId === g.id; });
+    var sec = secs[i % secs.length];
+    var name = FN[i % FN.length] + ' ' + LN[(i + 2) % LN.length];
+    db.students.push({
+      id: 'st' + (i + 1), nationalId: String(400000000 + i), name: name,
+      password: 'Student@123', mobile: '05972' + String(10000 + i),
+      parentName: 'أبو ' + FN[i % FN.length], parentPhone: '05973' + String(10000 + i),
+      gradeId: g.id, sectionId: sec.id, gender: i % 2 ? 'F' : 'M', status: 'ACTIVE'
+    });
+  }
+
+  db.parents.push({
+    id: 'p1', name: 'أبو أحمد عبد الله', phone: '0599888777', password: 'Parent@1234',
+    studentIds: [db.students[0].id, db.students[1].id, db.students[2].id]
+  });
+
+  /* الحضور: آخر 14 يوماً مع تخطي الجمعة والسبت */
+  var pat = ['PRESENT', 'PRESENT', 'PRESENT', 'PRESENT', 'PRESENT',
+             'LATE', 'ABSENT', 'PRESENT', 'EXCUSED', 'PRESENT'];
+  for (var d = 13; d >= 0; d--) {
+    var dt = new Date();
+    dt.setDate(dt.getDate() - d);
+    if (dt.getDay() === 5 || dt.getDay() === 6) continue;
+    var key = dt.toISOString().slice(0, 10);
+    db.students.forEach(function (s, si) {
+      db.attendance.push({ id: uid(), studentId: s.id, date: key, status: pat[(si + d) % pat.length] });
+    });
+  }
+
+  /* العلامات */
+  db.students.forEach(function (s) {
+    db.subjects.forEach(function (sub) {
+      CATS.forEach(function (c) {
+        db.scores.push({
+          id: uid(), studentId: s.id, subjectId: sub.id, cat: c.k,
+          score: Math.round(c.max * (0.55 + Math.random() * 0.45))
+        });
+      });
+    });
+  });
+
+  /* الواجبات */
+  ['حل تمارين الوحدة الثالثة', 'تحضير درس الكسور العشرية', 'تقرير عن دورة الماء',
+   'كتابة فقرة وصفية', 'حفظ سورة الملك', 'بحث عن مدن فلسطين'].forEach(function (t, i) {
+    var dt = new Date();
+    dt.setDate(dt.getDate() + i + 1);
+    db.homework.push({
+      id: uid(), title: t,
+      desc: 'يُرجى إنجاز المطلوب في الدفتر وتسليمه في موعد الاستحقاق. راجع الأمثلة المحلولة في الكتاب أولاً.',
+      subjectId: db.subjects[i].id, gradeId: db.grades[i % 4].id,
+      teacherId: db.teachers[i].id, due: dt.toISOString().slice(0, 10), created: today()
+    });
+  });
+
+  db.announcements = [
+    {
+      id: uid(), title: 'موعد الامتحانات النصفية', date: today(), pinned: true,
+      body: 'تبدأ الامتحانات النصفية يوم الأحد القادم وفق الجدول المعلن على لوحة الإعلانات. نرجو من الطلبة الالتزام بالحضور مبكراً.'
+    },
+    {
+      id: uid(), title: 'اجتماع أولياء الأمور', date: today(), pinned: false,
+      body: 'يُعقد اجتماع أولياء الأمور يوم الخميس الساعة العاشرة صباحاً في قاعة المدرسة لمناقشة النتائج الشهرية.'
+    }
+  ];
+
+  return db;
+}
+
+/* ============================================================
+   js/ui.js
+   ============================================================ */
+/* ============================================================
+   ui.js — التنبيهات، النوافذ، الحقول، الجدول العام، التصدير
+   ============================================================ */
+
+/* ---------- تنبيه ---------- */
+function toast(msg, bad) {
+  var box = $('#toasts');
+  if (!box) { box = document.createElement('div'); box.id = 'toasts'; document.body.appendChild(box); }
+  var t = document.createElement('div');
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(function () {
+    t.style.transition = 'opacity .3s'; t.style.opacity = '0';
+    setTimeout(function () { t.remove(); }, 300);
+  }, 2600);
+}
+
+/* ---------- نافذة منبثقة ---------- */
+function modal(title, body, onSave, okLabel) {
+  var m = $('#modal');
+  if (!m) { m = document.createElement('div'); m.id = 'modal'; m.className = 'modal'; document.body.appendChild(m); }
+  m.innerHTML =
+    '<div class="mbox">' +
+      '<div class="mhead"><h3>' + esc(title) + '</h3>' +
+        '<button class="btn btn-ghost btn-icon" onclick="closeModal()" aria-label="إغلاق">✕</button></div>' +
+      '<div class="mbody">' + body + '</div>' +
+      '<div class="mfoot">' +
+        (onSave ? '<button class="btn" id="mok">' + esc(okLabel || 'حفظ') + '</button>' : '') +
+        '<button class="btn btn-ghost" onclick="closeModal()">' +
+          (onSave ? 'إلغاء' : esc(okLabel || 'إغلاق')) + '</button>' +
+      '</div></div>';
+  m.classList.add('on');
+  if (onSave) {
+    $('#mok').onclick = function () { if (onSave() !== false) closeModal(); };
+  }
+}
+function closeModal() {
+  var m = $('#modal');
+  if (m) { m.classList.remove('on'); m.innerHTML = ''; }
+}
+function confirmBox(title, text, fn) {
+  modal(title, '<p class="muted">' + esc(text) + '</p>', function () { fn(); return true; }, 'تأكيد');
+  var b = $('#mok');
+  if (b) b.className = 'btn btn-danger';
+}
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal(); });
+
+/* ---------- عناصر نماذج ---------- */
+function fld(label, id, val, type) {
+  var numeric = type === 'number' || /id|phone|mobile|nid/i.test(id);
+  return '<label class="field"><span>' + esc(label) + '</span>' +
+    '<input class="input' + (numeric ? ' tabular' : '') + '" id="' + id +
+    '" type="' + (type || 'text') + '" value="' + esc(val || '') + '"></label>';
+}
+function txt(label, id, val) {
+  return '<label class="field"><span>' + esc(label) + '</span>' +
+    '<textarea class="input" id="' + id + '">' + esc(val || '') + '</textarea></label>';
+}
+function sel(label, id, options, current) {
+  return '<label class="field"><span>' + esc(label) + '</span><select class="input" id="' + id + '">' +
+    options.map(function (o) {
+      return '<option value="' + esc(o.v) + '"' + (o.v === current ? ' selected' : '') + '>' + esc(o.l) + '</option>';
+    }).join('') + '</select></label>';
+}
+function val(id) { var e = $('#' + id); return e ? e.value.trim() : ''; }
+
+/* ---------- بطاقة إحصاء ---------- */
+function stat(n, l, ic) {
+  return '<div class="stat"><span class="ic">' + ic + '</span>' +
+    '<div class="n tabular">' + esc(n) + '</div><div class="l">' + esc(l) + '</div></div>';
+}
+/* شريط نسبة */
+function bar(pct, color, width) {
+  return '<div class="bar"' + (width ? ' style="width:' + width + '"' : '') + '>' +
+    '<i style="width:' + Math.max(0, Math.min(100, pct)) + '%' +
+    (color ? ';background:' + color : '') + '"></i></div>';
+}
+
+/* ============================================================
+   جدول بيانات عام: بحث + فرز + تصفية + ترقيم + تصدير + طباعة
+   ============================================================ */
+var TState = {};   /* حالة كل جدول */
+var TSource = {};  /* آخر إعدادات كل جدول — للتصدير */
+
+function dataTable(key, cfg) {
+  if (!TState[key]) TState[key] = { q: '', sort: 0, dir: 1, page: 1, per: 10, filters: {} };
+  var st = TState[key];
+  TSource[key] = cfg;
+
+  var rows = cfg.rows.slice();
+
+  /* بحث نصي في كل الأعمدة النصية */
+  if (st.q) {
+    var q = st.q.toLowerCase();
+    rows = rows.filter(function (r) {
+      return cfg.cols.some(function (c) {
+        return c.text && String(c.text(r)).toLowerCase().indexOf(q) !== -1;
+      });
+    });
+  }
+
+  /* التصفية بالقوائم */
+  Object.keys(st.filters).forEach(function (k) {
+    var v = st.filters[k];
+    if (!v) return;
+    var f = (cfg.filters || []).find(function (x) { return x.key === k; });
+    if (f) rows = rows.filter(function (r) { return f.match(r, v); });
+  });
+
+  /* الفرز */
+  var col = cfg.cols[st.sort];
+  if (col && col.text) {
+    rows.sort(function (a, b) {
+      var A = col.sortVal ? col.sortVal(a) : col.text(a);
+      var B = col.sortVal ? col.sortVal(b) : col.text(b);
+      if (typeof A === 'number' && typeof B === 'number') return (A - B) * st.dir;
+      return String(A).localeCompare(String(B), 'ar') * st.dir;
+    });
+  }
+
+  /* الترقيم */
+  var total = rows.length;
+  var pages = Math.max(1, Math.ceil(total / st.per));
+  if (st.page > pages) st.page = pages;
+  var view = rows.slice((st.page - 1) * st.per, st.page * st.per);
+
+  var head = cfg.cols.map(function (c, i) {
+    var sortable = c.sortable !== false && c.text;
+    return '<th class="' + (sortable ? '' : 'nosort') + '"' +
+      (sortable ? ' onclick="tableSort(\'' + key + '\',' + i + ')"' : '') + '>' +
+      esc(c.h) + (st.sort === i && sortable ? ' <span class="ar">' + (st.dir > 0 ? '▲' : '▼') + '</span>' : '') +
+      '</th>';
+  }).join('');
+
+  var body = view.length
+    ? view.map(function (r) {
+        return '<tr>' + cfg.cols.map(function (c) {
+          return '<td>' + (c.cell ? c.cell(r) : esc(c.text(r))) + '</td>';
+        }).join('') + '</tr>';
+      }).join('')
+    : '<tr><td colspan="' + cfg.cols.length + '"><div class="empty">لا توجد نتائج مطابقة</div></td></tr>';
+
+  var filters = (cfg.filters || []).map(function (f) {
+    return '<select class="input" style="width:auto" onchange="tableFilter(\'' + key + '\',\'' + f.key + '\',this.value)">' +
+      '<option value="">' + esc(f.label) + ': الكل</option>' +
+      f.options.map(function (o) {
+        return '<option value="' + esc(o.v) + '"' + (st.filters[f.key] === o.v ? ' selected' : '') + '>' + esc(o.l) + '</option>';
+      }).join('') + '</select>';
+  }).join('');
+
+  return '<div class="tablecard up">' +
+    '<div class="toolbar noprint">' +
+      '<input class="input" placeholder="🔍 بحث…" value="' + esc(st.q) + '" ' +
+        'oninput="tableSearch(\'' + key + '\',this.value)">' +
+      filters +
+      '<div style="flex:1"></div>' +
+      '<button class="btn btn-ghost btn-sm" onclick="exportCSV(\'' + key + '\')">⤓ تصدير Excel</button>' +
+      '<button class="btn btn-ghost btn-sm" onclick="window.print()">⎙ طباعة</button>' +
+      (cfg.action || '') +
+    '</div>' +
+    '<div class="tscroll"><table><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>' +
+    '<div class="pager noprint">' +
+      '<div class="small muted tabular">' + total + ' سجل · صفحة ' + st.page + ' من ' + pages + '</div>' +
+      '<div class="row">' +
+        '<select class="input btn-sm" style="width:auto" onchange="tablePer(\'' + key + '\',this.value)">' +
+          [10, 25, 50, 100].map(function (n) {
+            return '<option' + (st.per === n ? ' selected' : '') + '>' + n + '</option>';
+          }).join('') + '</select>' +
+        '<button class="btn btn-ghost btn-sm"' + (st.page <= 1 ? ' disabled' : '') +
+          ' onclick="tablePage(\'' + key + '\',-1)">السابق</button>' +
+        '<button class="btn btn-ghost btn-sm"' + (st.page >= pages ? ' disabled' : '') +
+          ' onclick="tablePage(\'' + key + '\',1)">التالي</button>' +
+      '</div></div></div>';
+}
+
+function tableSort(key, i) {
+  var st = TState[key];
+  if (st.sort === i) st.dir *= -1; else { st.sort = i; st.dir = 1; }
+  rerender();
+}
+function tableSearch(key, v) { TState[key].q = v; TState[key].page = 1; rerender(true); }
+function tableFilter(key, f, v) { TState[key].filters[f] = v; TState[key].page = 1; rerender(); }
+function tablePer(key, v) { TState[key].per = +v; TState[key].page = 1; rerender(); }
+function tablePage(key, d) { TState[key].page += d; rerender(); }
+
+/* تصدير CSV يفتح في Excel — مع حماية من حقن الصيغ */
+function exportCSV(key) {
+  var cfg = TSource[key];
+  if (!cfg) { toast('لا يوجد ما يُصدَّر', true); return; }
+  function safe(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    if (/^[=+\-@]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  var cols = cfg.cols.filter(function (c) { return c.text; });
+  var lines = [cols.map(function (c) { return safe(c.h); }).join(',')];
+  cfg.rows.forEach(function (r) {
+    lines.push(cols.map(function (c) { return safe(c.text(r)); }).join(','));
+  });
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = key + '-' + today() + '.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  toast('تم تصدير الملف');
+}
+
+/* ============================================================
+   js/auth.js
+   ============================================================ */
+/* ============================================================
+   auth.js — الجلسة وتسجيل الدخول والخروج وحماية الصفحات
+   ملاحظة: هذا موقع ثابت بلا خادم، فالتحقق يتم في المتصفح.
+   للاستخدام الحقيقي استعمل نسخة Next.js ذات الخادم.
+   ============================================================ */
+var Auth = {
+  session: function () { return Store.getSession(); },
+
+  login: function (portal, identifier, password) {
+    identifier = String(identifier || '').trim();
+    password = String(password || '');
+    var u = null;
+
+    if (portal === 'ADMIN') {
+      if (identifier === 'admin' && password === 'Admin@1234')
+        u = { role: 'ADMIN', id: 'admin', name: DB.school.principal };
+    } else if (portal === 'TEACHER') {
+      var t = DB.teachers.find(function (x) {
+        return x.username === identifier && x.password === password;
+      });
+      if (t) u = { role: 'TEACHER', id: t.id, name: t.name };
+    } else if (portal === 'STUDENT') {
+      var s = DB.students.find(function (x) {
+        return x.nationalId === identifier && x.password === password;
+      });
+      if (s) u = { role: 'STUDENT', id: s.id, name: s.name };
+    } else if (portal === 'PARENT') {
+      var p = DB.parents.find(function (x) {
+        return x.phone === identifier && x.password === password;
+      });
+      if (p) u = { role: 'PARENT', id: p.id, name: p.name };
+    }
+
+    if (u) {
+      u.at = Date.now();
+      if (u.role === 'PARENT') {
+        var par = parentById(u.id);
+        u.child = par && par.studentIds.length ? par.studentIds[0] : null;
+      }
+      Store.setSession(u);
+    }
+    return u;
+  },
+
+  logout: function () {
+    Store.clearSession();
+    location.href = 'index.html';
+  },
+
+  /* تُستدعى في أعلى app.html — تعيد الجلسة أو تحوّل للرئيسية */
+  require: function () {
+    var s = Store.getSession();
+    if (!s || !s.role) { location.replace('index.html'); return null; }
+    return s;
+  }
+};
+
+/* ============================================================
+   js/views-admin.js
+   ============================================================ */
+/* ============================================================
+   views-admin.js — صفحات بوابة الإدارة
+   ============================================================ */
+
+/* ---------------- ملف المدرسة ---------------- */
+function pgProfile() {
+  var s = DB.school;
+  var meta = [['المدير', s.principal], ['الهاتف', s.phone], ['البريد', s.email], ['العام الدراسي', s.year]];
+  return '<div class="card pad ledger up" style="max-width:820px">' +
+    '<div class="between"><div class="row">' +
+      '<div class="crest" style="width:56px;height:56px;font-size:1.4rem">' + esc(initials(s.name)) + '</div>' +
+      '<div><h2>' + esc(s.name) + '</h2><div class="muted small">' + esc(s.address) + '</div></div></div>' +
+      '<button class="btn btn-accent btn-sm" onclick="editSchool()">تعديل البيانات</button></div>' +
+    '<p class="mt muted">' + esc(s.description) + '</p>' +
+    '<div class="grid mt2" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">' +
+      meta.map(function (m) {
+        return '<div><div class="xsmall muted">' + esc(m[0]) + '</div>' +
+          '<div class="tabular" style="font-weight:600">' + esc(m[1]) + '</div></div>';
+      }).join('') + '</div>' +
+    '<div class="stats mt2">' +
+      stat(DB.students.length, 'طالب', '🎓') + stat(DB.teachers.length, 'معلم', '📘') +
+      stat(DB.grades.length, 'صف', '🏫') + stat(DB.subjects.length, 'مبحث', '📚') + '</div>' +
+    '<div class="mt2"><button class="btn" onclick="nav(\'dash\')">المتابعة إلى لوحة المؤشرات ←</button></div>' +
+    '</div>';
+}
+function editSchool() {
+  var s = DB.school;
+  modal('تعديل بيانات المدرسة',
+    '<div class="two">' + fld('اسم المدرسة', 'm_name', s.name) + fld('اسم المدير', 'm_principal', s.principal) +
+    fld('العنوان', 'm_address', s.address) + fld('الهاتف', 'm_phone', s.phone) +
+    fld('البريد الإلكتروني', 'm_email', s.email) + fld('العام الدراسي', 'm_year', s.year) + '</div>' +
+    txt('نبذة عن المدرسة', 'm_desc', s.description),
+    function () {
+      if (!val('m_name')) { toast('اسم المدرسة مطلوب', true); return false; }
+      s.name = val('m_name'); s.principal = val('m_principal'); s.address = val('m_address');
+      s.phone = val('m_phone'); s.email = val('m_email'); s.year = val('m_year');
+      s.description = val('m_desc');
+      saveDB(); toast('تم حفظ بيانات المدرسة'); render();
+    });
+}
+
+/* ---------------- لوحة المؤشرات ---------------- */
+function pgDash() {
+  var total = DB.attendance.length;
+  var present = DB.attendance.filter(function (a) { return a.status !== 'ABSENT'; }).length;
+  var rate = total ? Math.round(present / total * 100) : 0;
+  var avg = DB.students.length
+    ? DB.students.reduce(function (a, s) { return a + studentAverage(s.id); }, 0) / DB.students.length : 0;
+  var todayAbs = DB.attendance.filter(function (a) { return a.date === today() && a.status === 'ABSENT'; }).length;
+
+  var byGrade = DB.grades.map(function (g) {
+    var st = DB.students.filter(function (s) { return s.gradeId === g.id; });
+    return { name: g.name, count: st.length, rate: groupAttendanceRate(st.map(function (s) { return s.id; })) };
+  });
+  var bySubject = DB.subjects.map(function (sub) {
+    return {
+      name: sub.name,
+      avg: DB.students.length
+        ? DB.students.reduce(function (a, s) { return a + studentTotal(s.id, sub.id); }, 0) / DB.students.length : 0
+    };
+  }).sort(function (a, b) { return b.avg - a.avg; });
+
+  var top = DB.students.map(function (s) { return { s: s, avg: studentAverage(s.id) }; })
+    .sort(function (a, b) { return b.avg - a.avg; }).slice(0, 5);
+
+  return '<div class="stats up">' +
+      stat(DB.students.length, 'إجمالي الطلبة', '🎓') + stat(DB.teachers.length, 'المعلمون', '📘') +
+      stat(rate + '%', 'نسبة الحضور العامة', '📅') + stat(avg.toFixed(1), 'المعدل العام', '📈') +
+      stat(todayAbs, 'غياب اليوم', '⚠️') + stat(DB.homework.length, 'واجبات نشطة', '📝') + '</div>' +
+
+    '<div class="grid mt2" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">' +
+      '<div class="card pad"><h4>نسبة الحضور حسب الصف</h4><div class="barlist mt">' +
+        byGrade.map(function (g) {
+          return '<div><div class="between xsmall"><span>' + esc(g.name) +
+            ' <span class="muted">(' + g.count + ' طالب)</span></span>' +
+            '<b class="tabular">' + g.rate + '%</b></div>' + bar(g.rate) + '</div>';
+        }).join('') + '</div></div>' +
+      '<div class="card pad"><h4>متوسط العلامات حسب المبحث</h4><div class="barlist mt">' +
+        bySubject.map(function (s) {
+          return '<div><div class="between xsmall"><span>' + esc(s.name) + '</span>' +
+            '<b class="tabular">' + s.avg.toFixed(1) + '</b></div>' + bar(s.avg, 'var(--amber)') + '</div>';
+        }).join('') + '</div></div></div>' +
+
+    '<div class="grid mt2" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">' +
+      '<div class="card pad"><h4>الأوائل</h4><table class="mt"><tbody>' +
+        top.map(function (t, i) {
+          return '<tr><td style="width:34px"><span class="badge ' + (i === 0 ? 'b-warn' : 'b-ink') + '">' + (i + 1) + '</span></td>' +
+            '<td>' + esc(t.s.name) + '</td><td class="muted xsmall">' + esc(gradeName(t.s.gradeId)) + '</td>' +
+            '<td class="tabular" style="text-align:left"><b>' + t.avg.toFixed(1) + '</b></td></tr>';
+        }).join('') + '</tbody></table></div>' +
+      '<div class="card pad"><h4>آخر الإعلانات</h4>' +
+        DB.announcements.slice(0, 3).map(function (a) {
+          return '<div style="padding:.6rem 0;border-bottom:1px solid var(--line)">' +
+            '<div class="row"><b>' + esc(a.title) + '</b>' +
+            (a.pinned ? '<span class="badge b-warn xsmall">مثبت</span>' : '') + '</div>' +
+            '<div class="xsmall muted">' + esc(a.body).slice(0, 110) + '…</div></div>';
+        }).join('') + '</div></div>';
+}
+
+/* ---------------- الطلبة ---------------- */
+function pgStudents() {
+  var cfg = {
+    cols: [
+      { h: 'الطالب', text: function (s) { return s.name + ' ' + s.nationalId; },
+        cell: function (s) {
+          return '<div class="row"><div class="avatar">' + esc(initials(s.name)) + '</div><div>' +
+            '<div style="font-weight:600">' + esc(s.name) + '</div>' +
+            '<div class="xsmall muted tabular">' + esc(s.nationalId) + '</div></div></div>';
+        } },
+      { h: 'الصف', text: function (s) { return gradeName(s.gradeId); } },
+      { h: 'الشعبة', text: function (s) { return sectionName(s.sectionId); } },
+      { h: 'جوال الطالب', text: function (s) { return s.mobile; },
+        cell: function (s) { return '<span class="tabular">' + esc(s.mobile) + '</span>'; } },
+      { h: 'ولي الأمر', text: function (s) { return s.parentName + ' · ' + s.parentPhone; },
+        cell: function (s) {
+          return '<div>' + esc(s.parentName) + '</div><div class="xsmall muted tabular">' + esc(s.parentPhone) + '</div>';
+        } },
+      { h: 'الحضور', text: function (s) { return attendanceStats(s.id).rate; },
+        sortVal: function (s) { return attendanceStats(s.id).rate; },
+        cell: function (s) {
+          var r = attendanceStats(s.id).rate;
+          return '<span class="badge ' + (r >= 90 ? 'b-ok' : r >= 75 ? 'b-warn' : 'b-bad') + ' tabular">' + r + '%</span>';
+        } },
+      { h: 'المعدل', text: function (s) { return studentAverage(s.id).toFixed(1); },
+        sortVal: function (s) { return studentAverage(s.id); },
+        cell: function (s) { return '<b class="tabular">' + studentAverage(s.id).toFixed(1) + '</b>'; } },
+      { h: 'إجراءات', sortable: false, cell: function (s) {
+          return '<div class="row">' +
+            '<button class="btn btn-ghost btn-sm" onclick="viewStudent(\'' + s.id + '\')">عرض</button>' +
+            '<button class="btn btn-ghost btn-sm" onclick="editStudent(\'' + s.id + '\')">تعديل</button>' +
+            '<button class="btn btn-ghost btn-sm" style="color:var(--bad)" onclick="delStudent(\'' + s.id + '\')">حذف</button></div>';
+        } }
+    ],
+    rows: DB.students,
+    filters: [
+      { key: 'g', label: 'الصف', options: DB.grades.map(function (g) { return { v: g.id, l: g.name }; }),
+        match: function (r, v) { return r.gradeId === v; } },
+      { key: 's', label: 'الشعبة',
+        options: DB.sections.map(function (s) { return s.name; })
+          .filter(function (v, i, a) { return a.indexOf(v) === i; })
+          .map(function (n) { return { v: n, l: 'شعبة ' + n }; }),
+        match: function (r, v) { return sectionName(r.sectionId) === v; } }
+    ],
+    action: '<button class="btn btn-sm" onclick="editStudent()">＋ إضافة طالب</button>'
+  };
+  return '<div class="between" style="margin-bottom:1rem"><div><h2>سجل الطلبة</h2>' +
+    '<div class="muted small">' + DB.students.length + ' طالباً في ' + DB.grades.length + ' صفوف</div></div></div>' +
+    dataTable('students', cfg);
+}
+
+function editStudent(id) {
+  var s = id ? studentById(id) : {
+    name: '', nationalId: '', password: 'Student@123', mobile: '', parentName: '', parentPhone: '',
+    gradeId: DB.grades[0].id, sectionId: sectionsOf(DB.grades[0].id)[0].id, gender: 'M'
+  };
+  function secOpts(g) {
+    return sectionsOf(g).map(function (x) { return { v: x.id, l: 'شعبة ' + x.name }; });
+  }
+  modal(id ? 'تعديل بيانات الطالب' : 'إضافة طالب جديد',
+    '<div class="two">' +
+      fld('الاسم الرباعي', 'f_name', s.name) + fld('رقم الهوية', 'f_nid', s.nationalId) +
+      fld('كلمة المرور', 'f_pw', s.password) + fld('جوال الطالب', 'f_mob', s.mobile) +
+      fld('اسم ولي الأمر', 'f_pn', s.parentName) + fld('جوال ولي الأمر', 'f_pp', s.parentPhone) +
+      sel('الصف', 'f_grade', DB.grades.map(function (g) { return { v: g.id, l: g.name }; }), s.gradeId) +
+      sel('الشعبة', 'f_sec', secOpts(s.gradeId), s.sectionId) +
+      sel('الجنس', 'f_gen', [{ v: 'M', l: 'ذكر' }, { v: 'F', l: 'أنثى' }], s.gender) + '</div>',
+    function () {
+      if (val('f_name').length < 3) { toast('الاسم قصير جداً', true); return false; }
+      if (!/^\d{9,12}$/.test(val('f_nid'))) { toast('رقم الهوية يجب أن يكون 9–12 رقماً', true); return false; }
+      var dup = DB.students.find(function (x) { return x.nationalId === val('f_nid') && x.id !== id; });
+      if (dup) { toast('رقم الهوية مستخدم مسبقاً', true); return false; }
+      if (val('f_pw').length < 8) { toast('كلمة المرور 8 أحرف فأكثر', true); return false; }
+
+      var data = {
+        name: val('f_name'), nationalId: val('f_nid'), password: val('f_pw'), mobile: val('f_mob'),
+        parentName: val('f_pn'), parentPhone: val('f_pp'), gradeId: val('f_grade'),
+        sectionId: val('f_sec'), gender: val('f_gen'), status: 'ACTIVE'
+      };
+      if (id) {
+        Object.assign(studentById(id), data);
+      } else {
+        var st = Object.assign({ id: 'st' + uid() }, data);
+        DB.students.push(st);
+        DB.subjects.forEach(function (sub) {
+          CATS.forEach(function (c) {
+            DB.scores.push({ id: uid(), studentId: st.id, subjectId: sub.id, cat: c.k, score: 0 });
+          });
+        });
+      }
+      saveDB();
+      toast(id ? 'تم تحديث بيانات الطالب' : 'تمت إضافة الطالب');
+      rerender();
+    });
+
+  /* مزامنة الشعب مع الصف المختار */
+  $('#f_grade').addEventListener('change', function (e) {
+    $('#f_sec').innerHTML = secOpts(e.target.value).map(function (o) {
+      return '<option value="' + o.v + '">' + esc(o.l) + '</option>';
+    }).join('');
+  });
+}
+
+function delStudent(id) {
+  var s = studentById(id);
+  confirmBox('حذف الطالب «' + s.name + '»؟', 'سيُحذف معه سجل الحضور والعلامات والملاحظات نهائياً.', function () {
+    DB.students = DB.students.filter(function (x) { return x.id !== id; });
+    DB.attendance = DB.attendance.filter(function (x) { return x.studentId !== id; });
+    DB.scores = DB.scores.filter(function (x) { return x.studentId !== id; });
+    DB.notes = DB.notes.filter(function (x) { return x.studentId !== id; });
+    DB.parents.forEach(function (p) {
+      p.studentIds = p.studentIds.filter(function (x) { return x !== id; });
+    });
+    saveDB(); toast('تم حذف الطالب'); rerender();
+  });
+}
+
+function viewStudent(id) {
+  var s = studentById(id), a = attendanceStats(id), avg = studentAverage(id);
+  modal('ملف الطالب',
+    '<div class="row" style="gap:1rem">' +
+      '<div class="avatar" style="width:56px;height:56px;font-size:1.1rem">' + esc(initials(s.name)) + '</div>' +
+      '<div><h3>' + esc(s.name) + '</h3><div class="muted small tabular">' + esc(s.nationalId) + ' · ' +
+      esc(gradeName(s.gradeId)) + ' — شعبة ' + esc(sectionName(s.sectionId)) + '</div></div></div>' +
+    '<div class="stats mt" style="grid-template-columns:repeat(4,1fr)">' +
+      stat(a.rate + '%', 'الحضور', '📅') + stat(a.ABSENT, 'غياب', '⚠️') +
+      stat(avg.toFixed(1), 'المعدل', '📈') + stat(avg >= PASS_MARK ? 'ناجح' : 'راسب', 'النتيجة', '🏅') + '</div>' +
+    '<h4 class="mt2">العلامات حسب المبحث</h4>' +
+    '<div class="tscroll"><table class="mt"><thead><tr><th class="nosort">المبحث</th>' +
+      CATS.map(function (c) { return '<th class="nosort">' + c.ar + '</th>'; }).join('') +
+      '<th class="nosort">المجموع</th></tr></thead><tbody>' +
+      DB.subjects.map(function (sub) {
+        return '<tr><td>' + esc(sub.name) + '</td>' +
+          CATS.map(function (c) {
+            var r = scoreOf(id, sub.id, c.k);
+            return '<td class="tabular">' + (r ? r.score : 0) + '</td>';
+          }).join('') +
+          '<td class="tabular"><b>' + studentTotal(id, sub.id) + '</b></td></tr>';
+      }).join('') + '</tbody></table></div>',
+    null, 'إغلاق');
+}
+
+/* ---------------- المعلمون ---------------- */
+function pgTeachers() {
+  var cfg = {
+    cols: [
+      { h: 'المعلم', text: function (t) { return t.name + ' ' + t.username; },
+        cell: function (t) {
+          return '<div class="row"><div class="avatar">' + esc(initials(t.name)) + '</div><div>' +
+            '<div style="font-weight:600">' + esc(t.name) + '</div>' +
+            '<div class="xsmall muted">' + esc(t.username) + '</div></div></div>';
+        } },
+      { h: 'المبحث', text: function (t) { return subjectName(t.subjectId); },
+        cell: function (t) { return '<span class="badge b-ink">' + esc(subjectName(t.subjectId)) + '</span>'; } },
+      { h: 'الجوال', text: function (t) { return t.mobile; },
+        cell: function (t) { return '<span class="tabular">' + esc(t.mobile) + '</span>'; } },
+      { h: 'الصفوف المسندة', text: function (t) { return t.gradeIds.map(gradeName).join(' · '); },
+        cell: function (t) {
+          return t.gradeIds.map(function (g) {
+            return '<span class="badge b-info xsmall">' + esc(gradeName(g)) + '</span>';
+          }).join(' ');
+        } },
+      { h: 'عدد الطلبة', text: function (t) { return teacherStudents(t).length; },
+        sortVal: function (t) { return teacherStudents(t).length; },
+        cell: function (t) { return '<b class="tabular">' + teacherStudents(t).length + '</b>'; } },
+      { h: 'إجراءات', sortable: false, cell: function (t) {
+          return '<div class="row">' +
+            '<button class="btn btn-ghost btn-sm" onclick="editTeacher(\'' + t.id + '\')">تعديل</button>' +
+            '<button class="btn btn-ghost btn-sm" style="color:var(--bad)" onclick="delTeacher(\'' + t.id + '\')">حذف</button></div>';
+        } }
+    ],
+    rows: DB.teachers,
+    filters: [{ key: 'sub', label: 'المبحث',
+      options: DB.subjects.map(function (s) { return { v: s.id, l: s.name }; }),
+      match: function (r, v) { return r.subjectId === v; } }],
+    action: '<button class="btn btn-sm" onclick="editTeacher()">＋ إضافة معلم</button>'
+  };
+  return '<div class="between" style="margin-bottom:1rem"><div><h2>هيئة التدريس</h2>' +
+    '<div class="muted small">المعلم يرى ويعدّل صفوفه ومبحثه فقط</div></div></div>' +
+    dataTable('teachers', cfg);
+}
+
+function editTeacher(id) {
+  var t = id ? teacherById(id) : {
+    name: '', username: '', password: 'Teacher@1234', mobile: '',
+    subjectId: DB.subjects[0].id, gradeIds: []
+  };
+  modal(id ? 'تعديل بيانات المعلم' : 'إضافة معلم',
+    '<div class="two">' +
+      fld('الاسم الكامل', 't_name', t.name) + fld('اسم المستخدم', 't_user', t.username) +
+      fld('كلمة المرور', 't_pw', t.password) + fld('رقم الجوال', 't_mob', t.mobile) +
+      sel('المبحث', 't_sub', DB.subjects.map(function (s) { return { v: s.id, l: s.name }; }), t.subjectId) +
+    '</div><label class="field"><span>الصفوف المسندة</span><div class="row" style="flex-wrap:wrap;gap:.8rem">' +
+      DB.grades.map(function (g) {
+        return '<label class="row xsmall" style="gap:.35rem;cursor:pointer">' +
+          '<input type="checkbox" class="tg" value="' + g.id + '"' +
+          (t.gradeIds.indexOf(g.id) !== -1 ? ' checked' : '') + '> ' + esc(g.name) + '</label>';
+      }).join('') +
+    '</div><div class="hint">لن يتمكن المعلم من رصد حضور أو علامات خارج هذه الصفوف.</div></label>',
+    function () {
+      if (val('t_name').length < 3) { toast('الاسم قصير جداً', true); return false; }
+      if (!/^[a-zA-Z0-9_.]{3,}$/.test(val('t_user'))) {
+        toast('اسم المستخدم: أحرف إنجليزية وأرقام، 3 فأكثر', true); return false;
+      }
+      if (DB.teachers.find(function (x) { return x.username === val('t_user') && x.id !== id; })) {
+        toast('اسم المستخدم مستخدم مسبقاً', true); return false;
+      }
+      var gs = $$('.tg').filter(function (c) { return c.checked; }).map(function (c) { return c.value; });
+      if (!gs.length) { toast('اختر صفاً واحداً على الأقل', true); return false; }
+
+      var data = { name: val('t_name'), username: val('t_user'), password: val('t_pw'),
+        mobile: val('t_mob'), subjectId: val('t_sub'), gradeIds: gs };
+      if (id) Object.assign(teacherById(id), data);
+      else DB.teachers.push(Object.assign({ id: 't' + uid() }, data));
+      saveDB(); toast(id ? 'تم التحديث' : 'تمت إضافة المعلم'); rerender();
+    });
+}
+function delTeacher(id) {
+  var t = teacherById(id);
+  confirmBox('حذف المعلم «' + t.name + '»؟', 'ستبقى العلامات والحضور المرصودة سابقاً محفوظة.', function () {
+    DB.teachers = DB.teachers.filter(function (x) { return x.id !== id; });
+    saveDB(); toast('تم الحذف'); rerender();
+  });
+}
+
+/* ---------------- الحضور (إشراف) ---------------- */
+function pgAttendanceAdmin() {
+  var d = TState.attDate || today();
+  var map = {};
+  DB.attendance.forEach(function (a) { if (a.date === d) map[a.studentId] = a.status; });
+  var rows = DB.students.map(function (s) {
+    return Object.assign({}, s, { st: map[s.id] || null });
+  });
+  var c = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0, none: 0 };
+  rows.forEach(function (r) { r.st ? c[r.st]++ : c.none++; });
+
+  var cfg = {
+    cols: [
+      { h: 'الطالب', text: function (s) { return s.name; } },
+      { h: 'الصف', text: function (s) { return gradeName(s.gradeId) + ' — ' + sectionName(s.sectionId); } },
+      { h: 'الحالة', text: function (s) { return s.st ? ATT[s.st].ar : 'لم يُرصد'; },
+        cell: function (s) {
+          return s.st ? '<span class="badge ' + ATT[s.st].cls + '">' + ATT[s.st].ar + '</span>'
+                      : '<span class="muted xsmall">لم يُرصد</span>';
+        } },
+      { h: 'نسبة حضوره العامة', text: function (s) { return attendanceStats(s.id).rate; },
+        sortVal: function (s) { return attendanceStats(s.id).rate; },
+        cell: function (s) {
+          var r = attendanceStats(s.id).rate;
+          return '<div class="row">' + bar(r, null, '80px') + '<span class="tabular xsmall">' + r + '%</span></div>';
+        } }
+    ],
+    rows: rows,
+    filters: [
+      { key: 'g', label: 'الصف', options: DB.grades.map(function (g) { return { v: g.id, l: g.name }; }),
+        match: function (r, v) { return r.gradeId === v; } },
+      { key: 'st', label: 'الحالة',
+        options: Object.keys(ATT).map(function (k) { return { v: k, l: ATT[k].ar }; }),
+        match: function (r, v) { return r.st === v; } }
+    ]
+  };
+  return '<div class="between" style="margin-bottom:1rem"><h2>سجل الحضور اليومي</h2>' +
+    '<input class="input" type="date" style="width:auto" value="' + d +
+    '" onchange="TState.attDate=this.value;rerender()"></div>' +
+    '<div class="stats" style="margin-bottom:1rem">' +
+      stat(c.PRESENT, 'حاضر', '✅') + stat(c.ABSENT, 'غائب', '❌') + stat(c.LATE, 'متأخر', '🕐') +
+      stat(c.EXCUSED, 'بعذر', '📄') + stat(c.none, 'لم يُرصد', '—') + '</div>' +
+    dataTable('att', cfg);
+}
+
+/* ---------------- كشف العلامات ---------------- */
+function pgGradesAdmin() {
+  var cols = [
+    { h: 'الطالب', text: function (s) { return s.name; } },
+    { h: 'الصف', text: function (s) { return gradeName(s.gradeId); } }
+  ];
+  DB.subjects.forEach(function (sub) {
+    cols.push({
+      h: sub.name,
+      text: function (s) { return studentTotal(s.id, sub.id); },
+      sortVal: function (s) { return studentTotal(s.id, sub.id); },
+      cell: function (s) {
+        var t = studentTotal(s.id, sub.id);
+        return '<span class="tabular" style="color:' + (t < PASS_MARK ? 'var(--bad)' : 'inherit') + '">' + t + '</span>';
+      }
+    });
+  });
+  cols.push({ h: 'المعدل', text: function (s) { return studentAverage(s.id).toFixed(1); },
+    sortVal: function (s) { return studentAverage(s.id); },
+    cell: function (s) { return '<b class="tabular">' + studentAverage(s.id).toFixed(1) + '</b>'; } });
+  cols.push({ h: 'النتيجة', text: function (s) { return studentAverage(s.id) >= PASS_MARK ? 'ناجح' : 'راسب'; },
+    cell: function (s) {
+      var p = studentAverage(s.id) >= PASS_MARK;
+      return '<span class="badge ' + (p ? 'b-ok' : 'b-bad') + '">' + (p ? 'ناجح' : 'راسب') + '</span>';
+    } });
+
+  return '<h2 style="margin-bottom:1rem">كشف العلامات العام</h2>' + dataTable('grades', {
+    cols: cols, rows: DB.students,
+    filters: [{ key: 'g', label: 'الصف', options: DB.grades.map(function (g) { return { v: g.id, l: g.name }; }),
+      match: function (r, v) { return r.gradeId === v; } }]
+  });
+}
+
+/* ---------------- الواجبات (إشراف) ---------------- */
+function pgHomeworkAdmin() {
+  return '<h2 style="margin-bottom:1rem">الواجبات المدرسية</h2>' + dataTable('hw', {
+    cols: [
+      { h: 'العنوان', text: function (h) { return h.title; },
+        cell: function (h) {
+          return '<b>' + esc(h.title) + '</b><div class="xsmall muted">' + esc(h.desc).slice(0, 60) + '…</div>';
+        } },
+      { h: 'المبحث', text: function (h) { return subjectName(h.subjectId); } },
+      { h: 'الصف', text: function (h) { return gradeName(h.gradeId); } },
+      { h: 'المعلم', text: function (h) { return teacherName(h.teacherId); } },
+      { h: 'الاستحقاق', text: function (h) { return h.due; },
+        cell: function (h) {
+          var late = new Date(h.due) < new Date(today());
+          return '<span class="badge ' + (late ? 'b-bad' : 'b-ok') + ' tabular">' + fmtDate(h.due) + '</span>';
+        } }
+    ],
+    rows: DB.homework,
+    filters: [{ key: 'g', label: 'الصف', options: DB.grades.map(function (g) { return { v: g.id, l: g.name }; }),
+      match: function (r, v) { return r.gradeId === v; } }]
+  });
+}
+
+/* ---------------- التقارير ---------------- */
+function pgReports() {
+  var risky = DB.students.map(function (s) {
+    return { s: s, a: attendanceStats(s.id), avg: studentAverage(s.id) };
+  }).filter(function (x) { return x.a.rate < 80 || x.avg < PASS_MARK; })
+    .sort(function (a, b) { return a.avg - b.avg; });
+
+  var perTeacher = DB.teachers.map(function (t) {
+    var st = teacherStudents(t);
+    var avg = st.length ? st.reduce(function (a, s) { return a + studentTotal(s.id, t.subjectId); }, 0) / st.length : 0;
+    return { t: t, count: st.length, avg: avg };
+  }).sort(function (a, b) { return b.avg - a.avg; });
+
+  return '<div class="between" style="margin-bottom:1rem"><h2>التقارير</h2>' +
+      '<button class="btn btn-ghost btn-sm noprint" onclick="window.print()">⎙ طباعة التقرير</button></div>' +
+
+    '<div class="card pad"><h4>تقرير الحضور حسب الصف</h4><div class="tscroll">' +
+      '<table class="mt"><thead><tr><th class="nosort">الصف</th><th class="nosort">عدد الطلبة</th>' +
+      '<th class="nosort">نسبة الحضور</th><th class="nosort">أيام الغياب</th></tr></thead><tbody>' +
+      DB.grades.map(function (g) {
+        var st = DB.students.filter(function (s) { return s.gradeId === g.id; });
+        var ids = {};
+        st.forEach(function (s) { ids[s.id] = 1; });
+        var abs = DB.attendance.filter(function (a) { return ids[a.studentId] && a.status === 'ABSENT'; }).length;
+        var r = groupAttendanceRate(st.map(function (s) { return s.id; }));
+        return '<tr><td>' + esc(g.name) + '</td><td class="tabular">' + st.length + '</td>' +
+          '<td><div class="row">' + bar(r, null, '110px') + '<span class="tabular">' + r + '%</span></div></td>' +
+          '<td class="tabular">' + abs + '</td></tr>';
+      }).join('') + '</tbody></table></div></div>' +
+
+    '<div class="card pad mt"><h4>أداء المعلمين <span class="xsmall muted">(متوسط علامات طلبتهم في مبحثهم)</span></h4>' +
+      '<div class="tscroll"><table class="mt"><thead><tr><th class="nosort">المعلم</th><th class="nosort">المبحث</th>' +
+      '<th class="nosort">عدد الطلبة</th><th class="nosort">المتوسط</th></tr></thead><tbody>' +
+      perTeacher.map(function (p) {
+        return '<tr><td>' + esc(p.t.name) + '</td><td>' + esc(subjectName(p.t.subjectId)) + '</td>' +
+          '<td class="tabular">' + p.count + '</td><td><div class="row">' +
+          bar(p.avg, 'var(--amber)', '110px') + '<b class="tabular">' + p.avg.toFixed(1) + '</b></div></td></tr>';
+      }).join('') + '</tbody></table></div></div>' +
+
+    '<div class="card pad mt"><h4>طلبة بحاجة إلى متابعة <span class="badge b-bad xsmall">' + risky.length + '</span></h4>' +
+      '<div class="small muted">حضور أقل من 80% أو معدل أقل من ' + PASS_MARK + '.</div><div class="tscroll">' +
+      '<table class="mt"><thead><tr><th class="nosort">الطالب</th><th class="nosort">الصف</th>' +
+      '<th class="nosort">الحضور</th><th class="nosort">المعدل</th><th class="nosort">السبب</th></tr></thead><tbody>' +
+      (risky.length ? risky.map(function (x) {
+        return '<tr><td>' + esc(x.s.name) + '</td><td>' + esc(gradeName(x.s.gradeId)) + '</td>' +
+          '<td class="tabular">' + x.a.rate + '%</td><td class="tabular">' + x.avg.toFixed(1) + '</td><td>' +
+          (x.a.rate < 80 ? '<span class="badge b-warn xsmall">غياب متكرر</span> ' : '') +
+          (x.avg < PASS_MARK ? '<span class="badge b-bad xsmall">تحصيل متدنٍ</span>' : '') + '</td></tr>';
+      }).join('') : '<tr><td colspan="5"><div class="empty">لا يوجد طلبة ضمن هذه الفئة</div></td></tr>') +
+      '</tbody></table></div></div>';
+}
+
+/* ---------------- الشهادات ---------------- */
+function pgCerts() {
+  var id = TState.certId || DB.students[0].id;
+  return '<div class="between noprint" style="margin-bottom:1rem"><h2>الشهادات المدرسية</h2><div class="row">' +
+    '<select class="input" style="width:auto" onchange="TState.certId=this.value;rerender()">' +
+      DB.students.map(function (s) {
+        return '<option value="' + s.id + '"' + (id === s.id ? ' selected' : '') + '>' +
+          esc(s.name) + ' — ' + esc(gradeName(s.gradeId)) + '</option>';
+      }).join('') + '</select>' +
+    '<button class="btn" onclick="window.print()">⎙ طباعة / حفظ PDF</button></div></div>' +
+    certificate(id);
+}
+
+function certificate(id) {
+  var s = studentById(id);
+  if (!s) return '<div class="empty">لا يوجد طالب</div>';
+  var avg = studentAverage(id), pass = avg >= PASS_MARK;
+
+  return '<div class="cert"><div class="frame">' +
+    '<div class="center"><div style="font-size:1.6rem">🏫</div>' +
+      '<div style="font-family:Cairo;font-weight:900;font-size:1.15rem;color:#0d3b45">' + esc(DB.school.name) + '</div>' +
+      '<div style="font-size:.8rem;color:#66787c">' + esc(DB.school.address) + ' · ' + esc(DB.school.phone) + '</div>' +
+      '<h2 style="margin-top:1.1rem">شهادة نتيجة العام الدراسي ' + esc(DB.school.year) + '</h2></div>' +
+
+    '<table style="margin-top:1.4rem"><tbody>' +
+      '<tr><th style="width:120px">اسم الطالب</th><td><b>' + esc(s.name) + '</b></td>' +
+      '<th style="width:110px">رقم الهوية</th><td class="tabular">' + esc(s.nationalId) + '</td></tr>' +
+      '<tr><th>الصف</th><td>' + esc(gradeName(s.gradeId)) + '</td>' +
+      '<th>الشعبة</th><td>' + esc(sectionName(s.sectionId)) + '</td></tr></tbody></table>' +
+
+    '<div class="tscroll"><table style="margin-top:1.2rem"><thead><tr><th>المبحث</th>' +
+      CATS.map(function (c) {
+        return '<th class="center">' + c.ar + '<br><span style="font-weight:400;font-size:.7rem">(' + c.max + ')</span></th>';
+      }).join('') +
+      '<th class="center">المجموع (100)</th><th class="center">التقدير</th></tr></thead><tbody>' +
+      DB.subjects.map(function (sub) {
+        var t = studentTotal(id, sub.id);
+        return '<tr><td>' + esc(sub.name) + '</td>' +
+          CATS.map(function (c) {
+            var r = scoreOf(id, sub.id, c.k);
+            return '<td class="tabular center">' + (r ? r.score : 0) + '</td>';
+          }).join('') +
+          '<td class="tabular center"><b>' + t + '</b></td>' +
+          '<td class="center" style="color:' + (t >= PASS_MARK ? '#1f7a4d' : '#a6303a') + '">' +
+          gradeLabel(t) + '</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+
+    '<div style="display:flex;gap:1rem;margin-top:1.2rem;flex-wrap:wrap">' +
+      '<div class="certbox"><div style="font-size:.75rem;color:#66787c">المعدل العام</div>' +
+        '<div class="v tabular">' + avg.toFixed(1) + '</div></div>' +
+      '<div class="certbox"><div style="font-size:.75rem;color:#66787c">التقدير</div>' +
+        '<div class="v">' + gradeLabel(avg) + '</div></div>' +
+      '<div class="certbox" style="border-color:' + (pass ? '#1f7a4d' : '#a6303a') +
+        ';background:' + (pass ? '#e6f4ec' : '#fbe9ea') + '">' +
+        '<div style="font-size:.75rem;color:#66787c">النتيجة النهائية</div>' +
+        '<div class="v" style="color:' + (pass ? '#1f7a4d' : '#a6303a') + '">' +
+        (pass ? 'ناجح ومنقول' : 'راسب') + '</div></div></div>' +
+
+    '<div class="sigs">' +
+      '<div><div class="sigline">مدير المدرسة</div><div style="font-weight:600">' + esc(DB.school.principal) + '</div></div>' +
+      '<div><div class="sigline">ختم المدرسة</div></div>' +
+      '<div><div class="sigline">تاريخ الإصدار</div><div class="tabular">' + fmtDate(today()) + '</div></div></div>' +
+
+    '<div style="text-align:center;font-size:.68rem;color:#9aa8aa;margin-top:1rem">رقم الشهادة: ' +
+      esc(s.nationalId) + '-' + esc(String(DB.school.year).replace('/', '')) + '</div>' +
+    '</div></div>';
+}
+
+/* ---------------- الإعلانات ---------------- */
+function pgAnnAdmin() {
+  return '<div class="between" style="margin-bottom:1rem"><h2>الإعلانات</h2>' +
+    '<button class="btn btn-sm" onclick="editAnn()">＋ إعلان جديد</button></div>' +
+    '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">' +
+    (DB.announcements.length ? DB.announcements.map(function (a) {
+      return '<div class="card pad ledger"><div class="between"><div class="row"><b>' + esc(a.title) + '</b>' +
+        (a.pinned ? '<span class="badge b-warn xsmall">مثبت</span>' : '') + '</div>' +
+        '<button class="btn btn-ghost btn-sm" onclick="delAnn(\'' + a.id + '\')">✕</button></div>' +
+        '<div class="xsmall muted tabular">' + fmtDate(a.date) + '</div>' +
+        '<p class="small mt">' + esc(a.body) + '</p></div>';
+    }).join('') : '<div class="empty">لا توجد إعلانات</div>') + '</div>';
+}
+function editAnn() {
+  modal('إعلان جديد',
+    fld('العنوان', 'a_title') + txt('نص الإعلان', 'a_body') +
+    '<label class="row xsmall" style="cursor:pointer"><input type="checkbox" id="a_pin"> تثبيت في الأعلى</label>',
+    function () {
+      if (val('a_title').length < 3 || val('a_body').length < 5) {
+        toast('أكمل عنوان الإعلان ونصه', true); return false;
+      }
+      DB.announcements.unshift({
+        id: uid(), title: val('a_title'), body: val('a_body'),
+        date: today(), pinned: $('#a_pin').checked
+      });
+      saveDB(); toast('تم نشر الإعلان'); rerender();
+    });
+}
+function delAnn(id) {
+  DB.announcements = DB.announcements.filter(function (a) { return a.id !== id; });
+  saveDB(); rerender(); toast('تم الحذف');
+}
+
+/* ---------------- الإعدادات ---------------- */
+function pgSettings() {
+  return '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">' +
+    '<div class="card pad"><h4>الصفوف والشعب</h4><table class="mt"><tbody>' +
+      DB.grades.map(function (g) {
+        return '<tr><td>' + esc(g.name) + '</td><td class="muted">' +
+          sectionsOf(g.id).map(function (s) { return 'شعبة ' + s.name; }).join(' · ') + '</td>' +
+          '<td class="tabular" style="text-align:left">' +
+          DB.students.filter(function (s) { return s.gradeId === g.id; }).length + ' طالب</td></tr>';
+      }).join('') + '</tbody></table></div>' +
+
+    '<div class="card pad"><h4>المباحث</h4><div class="row mt" style="flex-wrap:wrap">' +
+      DB.subjects.map(function (s) {
+        return '<span class="badge b-ink">' + esc(s.name) + ' <span class="xsmall muted">' + esc(s.code) + '</span></span>';
+      }).join('') + '</div>' +
+      '<h4 class="mt2">توزيع العلامة</h4><table class="mt"><tbody>' +
+      CATS.map(function (c) {
+        return '<tr><td>' + c.ar + '</td><td class="tabular" style="text-align:left">' + c.max + ' علامة</td></tr>';
+      }).join('') +
+      '<tr><td><b>المجموع</b></td><td class="tabular" style="text-align:left"><b>100</b></td></tr>' +
+      '</tbody></table></div>' +
+
+    '<div class="card pad"><h4>البيانات</h4><p class="small muted mt">' +
+      (Store.isMemoryOnly()
+        ? '<b style="color:var(--bad)">تعذّر الحفظ الدائم في هذا المتصفح — البيانات في الذاكرة لهذه الجلسة فقط.</b>'
+        : 'جميع البيانات محفوظة في متصفحك وتبقى بعد إغلاق الصفحة.') + '</p>' +
+      '<div class="row mt" style="flex-wrap:wrap">' +
+        '<button class="btn btn-ghost btn-sm" onclick="backupJSON()">⤓ نسخة احتياطية</button>' +
+        '<button class="btn btn-ghost btn-sm" onclick="$(\'#restoreFile\').click()">⤒ استيراد نسخة</button>' +
+        '<button class="btn btn-danger btn-sm" onclick="resetAll()">استعادة البيانات التجريبية</button>' +
+      '</div><input type="file" id="restoreFile" accept="application/json" style="display:none" onchange="restoreJSON(this)">' +
+    '</div></div>';
+}
+function backupJSON() {
+  var blob = new Blob([JSON.stringify(DB, null, 2)], { type: 'application/json' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'school-backup-' + today() + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('تم تنزيل النسخة الاحتياطية');
+}
+function restoreJSON(input) {
+  var f = input.files && input.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    try {
+      var data = JSON.parse(reader.result);
+      if (!data.students || !data.school) throw new Error('bad');
+      DB = data; saveDB(); toast('تم استيراد النسخة'); render();
+    } catch (e) { toast('الملف غير صالح', true); }
+  };
+  reader.readAsText(f);
+  input.value = '';
+}
+function resetAll() {
+  confirmBox('استعادة البيانات التجريبية؟', 'سيتم مسح كل التعديلات التي أجريتها.', function () {
+    DB = buildSeed(); saveDB(); toast('تمت الاستعادة'); render();
+  });
+}
+
+/* ============================================================
+   js/views-teacher.js
+   ============================================================ */
+/* ============================================================
+   views-teacher.js — صفحات بوابة المعلم
+   كل صفحة تتحقق من نطاق صلاحية المعلم (صفوفه ومبحثه فقط)
+   ============================================================ */
+function me() { return teacherById(SESSION.id); }
+
+/* ---------------- لوحة المعلم ---------------- */
+function pgTDash() {
+  var t = me();
+  if (!t) return '<div class="empty">تعذّر العثور على بيانات المعلم</div>';
+  var st = teacherStudents(t);
+  var rate = groupAttendanceRate(st.map(function (s) { return s.id; }));
+  var avg = st.length ? st.reduce(function (a, s) { return a + studentTotal(s.id, t.subjectId); }, 0) / st.length : 0;
+  var hw = DB.homework.filter(function (h) { return h.teacherId === t.id; });
+  var ids = {};
+  st.forEach(function (s) { ids[s.id] = 1; });
+  var todayRec = DB.attendance.filter(function (a) { return ids[a.studentId] && a.date === today(); }).length;
+
+  return '<div class="card pad ledger up"><h2>' + esc(t.name) + '</h2>' +
+      '<div class="row mt" style="flex-wrap:wrap">' +
+        '<span class="badge b-ink">' + esc(subjectName(t.subjectId)) + '</span>' +
+        t.gradeIds.map(function (g) {
+          return '<span class="badge b-info">' + esc(gradeName(g)) + '</span>';
+        }).join('') + '</div>' +
+      '<p class="muted small mt">أنت مخوَّل برصد الحضور والعلامات لهذه الصفوف في مبحثك فقط.</p></div>' +
+
+    '<div class="stats mt">' +
+      stat(st.length, 'طلبتي', '🎓') + stat(rate + '%', 'حضور طلبتي', '📅') +
+      stat(avg.toFixed(1), 'متوسط مبحثي', '📈') + stat(hw.length, 'واجباتي', '📝') +
+      stat(todayRec ? 'مكتمل' : 'لم يُرصد', 'حضور اليوم', '✅') + '</div>' +
+
+    '<div class="card pad mt2"><h4>طلبتي الأدنى تحصيلاً في ' + esc(subjectName(t.subjectId)) + '</h4>' +
+      '<div class="tscroll"><table class="mt"><thead><tr><th class="nosort">الطالب</th>' +
+      '<th class="nosort">الصف</th><th class="nosort">العلامة</th><th class="nosort">الحضور</th></tr></thead><tbody>' +
+      st.map(function (s) { return { s: s, t: studentTotal(s.id, t.subjectId) }; })
+        .sort(function (a, b) { return a.t - b.t; }).slice(0, 6)
+        .map(function (x) {
+          return '<tr><td>' + esc(x.s.name) + '</td><td>' + esc(gradeName(x.s.gradeId)) + '</td>' +
+            '<td class="tabular"><b style="color:' + (x.t < PASS_MARK ? 'var(--bad)' : 'inherit') + '">' + x.t + '</b></td>' +
+            '<td class="tabular">' + attendanceStats(x.s.id).rate + '%</td></tr>';
+        }).join('') + '</tbody></table></div></div>';
+}
+
+/* ---------------- رصد الحضور ---------------- */
+function pgTAtt() {
+  var t = me();
+  var g = (TState.taG && teacherOwnsGrade(t, TState.taG)) ? TState.taG : t.gradeIds[0];
+  var secs = sectionsOf(g);
+  var sec = (TState.taS && secs.find(function (x) { return x.id === TState.taS; })) ? TState.taS : secs[0].id;
+  var d = TState.taD || today();
+  var list = DB.students.filter(function (s) { return s.gradeId === g && s.sectionId === sec; });
+
+  var saved = {};
+  DB.attendance.forEach(function (a) { if (a.date === d) saved[a.studentId] = a.status; });
+  if (!TState.draft) TState.draft = {};
+
+  return '<div class="card pad noprint"><div class="row" style="flex-wrap:wrap;gap:.7rem">' +
+      '<select class="input" style="width:auto" onchange="attPick(\'taG\',this.value)">' +
+        t.gradeIds.map(function (id) {
+          return '<option value="' + id + '"' + (g === id ? ' selected' : '') + '>' + esc(gradeName(id)) + '</option>';
+        }).join('') + '</select>' +
+      '<select class="input" style="width:auto" onchange="attPick(\'taS\',this.value)">' +
+        secs.map(function (x) {
+          return '<option value="' + x.id + '"' + (sec === x.id ? ' selected' : '') + '>شعبة ' + esc(x.name) + '</option>';
+        }).join('') + '</select>' +
+      '<input class="input" style="width:auto" type="date" value="' + d + '" onchange="attPick(\'taD\',this.value)">' +
+      '<div style="flex:1"></div>' +
+      '<button class="btn btn-ghost btn-sm" onclick="markAll(\'PRESENT\')">تعليم الكل حاضر</button>' +
+      '<button class="btn" onclick="saveAtt()">حفظ الحضور</button></div></div>' +
+
+    '<div class="tablecard mt">' +
+    (list.length ? list.map(function (s) {
+      var v = TState.draft[s.id] || saved[s.id] || '';
+      return '<div class="attrow"><div class="row">' +
+        '<div class="avatar">' + esc(initials(s.name)) + '</div><div>' +
+        '<div style="font-weight:600">' + esc(s.name) + '</div>' +
+        '<div class="xsmall muted tabular">' + esc(s.nationalId) + '</div></div></div>' +
+        '<div class="segs">' + Object.keys(ATT).map(function (k) {
+          return '<button class="seg' + (v === k ? ' on' : '') + '" data-s="' + k + '" ' +
+            'onclick="setAtt(\'' + s.id + '\',\'' + k + '\')">' + ATT[k].ar + '</button>';
+        }).join('') + '</div></div>';
+    }).join('') : '<div class="empty">لا يوجد طلبة في هذه الشعبة</div>') + '</div>';
+}
+function attPick(key, v) {
+  TState[key] = v;
+  if (key === 'taG') TState.taS = null;
+  TState.draft = {};
+  rerender();
+}
+function setAtt(id, st) { TState.draft[id] = st; rerender(); }
+function markAll(st) {
+  var t = me();
+  var g = TState.taG || t.gradeIds[0];
+  var secs = sectionsOf(g);
+  var sec = TState.taS || secs[0].id;
+  DB.students.filter(function (s) { return s.gradeId === g && s.sectionId === sec; })
+    .forEach(function (s) { TState.draft[s.id] = st; });
+  rerender();
+}
+function saveAtt() {
+  var t = me();
+  var d = TState.taD || today();
+  var n = 0;
+  Object.keys(TState.draft || {}).forEach(function (sid) {
+    var s = studentById(sid);
+    if (!s || !teacherOwnsGrade(t, s.gradeId)) return;   /* فحص النطاق */
+    var st = TState.draft[sid];
+    var ex = DB.attendance.find(function (a) { return a.studentId === sid && a.date === d; });
+    if (ex) ex.status = st;
+    else DB.attendance.push({ id: uid(), studentId: sid, date: d, status: st });
+    n++;
+  });
+  if (!n) { toast('لم تُجرِ أي تعديل', true); return; }
+  TState.draft = {};
+  saveDB(); toast('تم حفظ حضور ' + n + ' طالباً'); rerender();
+}
+
+/* ---------------- رصد العلامات ---------------- */
+function pgTGrades() {
+  var t = me();
+  var g = (TState.tgG && teacherOwnsGrade(t, TState.tgG)) ? TState.tgG : t.gradeIds[0];
+  var secs = sectionsOf(g);
+  var sec = (TState.tgS && secs.find(function (x) { return x.id === TState.tgS; })) ? TState.tgS : secs[0].id;
+  var list = DB.students.filter(function (s) { return s.gradeId === g && s.sectionId === sec; });
+
+  return '<div class="card pad noprint"><div class="row" style="flex-wrap:wrap;gap:.7rem">' +
+      '<span class="badge b-ink">' + esc(subjectName(t.subjectId)) + '</span>' +
+      '<select class="input" style="width:auto" onchange="TState.tgG=this.value;TState.tgS=null;rerender()">' +
+        t.gradeIds.map(function (id) {
+          return '<option value="' + id + '"' + (g === id ? ' selected' : '') + '>' + esc(gradeName(id)) + '</option>';
+        }).join('') + '</select>' +
+      '<select class="input" style="width:auto" onchange="TState.tgS=this.value;rerender()">' +
+        secs.map(function (x) {
+          return '<option value="' + x.id + '"' + (sec === x.id ? ' selected' : '') + '>شعبة ' + esc(x.name) + '</option>';
+        }).join('') + '</select>' +
+      '<div style="flex:1"></div>' +
+      '<button class="btn" onclick="saveGrades()">حفظ العلامات</button></div>' +
+      '<div class="hint">أدخل العلامات مباشرة في الجدول — الحد الأقصى لكل خانة مبيّن في العنوان.</div></div>' +
+
+    '<div class="tablecard mt tscroll"><table><thead><tr><th class="nosort">الطالب</th>' +
+      CATS.map(function (c) {
+        return '<th class="nosort center">' + c.ar + '<div class="xsmall muted">من ' + c.max + '</div></th>';
+      }).join('') + '<th class="nosort">المجموع</th></tr></thead><tbody>' +
+      (list.length ? list.map(function (s) {
+        return '<tr><td><div style="font-weight:600">' + esc(s.name) + '</div>' +
+          '<div class="xsmall muted tabular">' + esc(s.nationalId) + '</div></td>' +
+          CATS.map(function (c) {
+            var r = scoreOf(s.id, t.subjectId, c.k);
+            return '<td class="center"><input class="scoreinput" type="number" min="0" max="' + c.max + '" ' +
+              'value="' + (r ? r.score : 0) + '" data-sid="' + s.id + '" data-cat="' + c.k +
+              '" data-max="' + c.max + '" oninput="chkScore(this)"></td>';
+          }).join('') +
+          '<td class="tabular"><b id="tot_' + s.id + '">' + studentTotal(s.id, t.subjectId) + '</b></td></tr>';
+      }).join('') : '<tr><td colspan="' + (CATS.length + 2) + '"><div class="empty">لا يوجد طلبة</div></td></tr>') +
+      '</tbody></table></div>';
+}
+function chkScore(el) {
+  var max = +el.dataset.max, v = +el.value;
+  el.classList.toggle('over', v > max || v < 0);
+  var sid = el.dataset.sid;
+  var sum = $$('input[data-sid="' + sid + '"]').reduce(function (a, i) {
+    return a + Math.min(Math.max(+i.value || 0, 0), +i.dataset.max);
+  }, 0);
+  var cell = $('#tot_' + sid);
+  if (cell) cell.textContent = sum;
+}
+function saveGrades() {
+  var t = me(), bad = 0, n = 0;
+  var inputs = $$('.scoreinput');
+  for (var i = 0; i < inputs.length; i++) {
+    var el = inputs[i], max = +el.dataset.max, v = +el.value;
+    if (!isFinite(v) || v > max || v < 0) bad++;
+  }
+  if (bad) { toast(bad + ' علامة خارج النطاق المسموح — صحّحها أولاً', true); return; }
+
+  inputs.forEach(function (el) {
+    var sid = el.dataset.sid, v = +el.value;
+    var s = studentById(sid);
+    if (!s || !teacherOwnsGrade(t, s.gradeId)) return;   /* فحص النطاق */
+    var r = scoreOf(sid, t.subjectId, el.dataset.cat);
+    if (r) { if (r.score !== v) { r.score = v; n++; } }
+    else { DB.scores.push({ id: uid(), studentId: sid, subjectId: t.subjectId, cat: el.dataset.cat, score: v }); n++; }
+  });
+  saveDB();
+  toast(n ? 'تم حفظ ' + n + ' تعديلاً' : 'لا يوجد تعديل للحفظ');
+  rerender();
+}
+
+/* ---------------- الواجبات ---------------- */
+function pgTHw() {
+  var t = me();
+  var list = DB.homework.filter(function (h) { return h.teacherId === t.id; });
+  return '<div class="between" style="margin-bottom:1rem"><h2>واجباتي</h2>' +
+    '<button class="btn btn-sm" onclick="editHw()">＋ واجب جديد</button></div>' +
+    '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(310px,1fr))">' +
+    (list.length ? list.map(function (h) {
+      var late = new Date(h.due) < new Date(today());
+      return '<div class="card pad ledger"><div class="between"><b>' + esc(h.title) + '</b>' +
+        '<span class="badge ' + (late ? 'b-bad' : 'b-ok') + ' xsmall tabular">' + fmtDate(h.due) + '</span></div>' +
+        '<div class="xsmall muted mt">' + esc(gradeName(h.gradeId)) + ' · ' + esc(subjectName(h.subjectId)) + '</div>' +
+        '<p class="small mt">' + esc(h.desc) + '</p><div class="row mt">' +
+        '<button class="btn btn-ghost btn-sm" onclick="editHw(\'' + h.id + '\')">تعديل</button>' +
+        '<button class="btn btn-ghost btn-sm" style="color:var(--bad)" onclick="delHw(\'' + h.id + '\')">حذف</button>' +
+        '</div></div>';
+    }).join('') : '<div class="empty">لم تنشئ أي واجب بعد</div>') + '</div>';
+}
+function editHw(id) {
+  var t = me();
+  var h = id ? DB.homework.find(function (x) { return x.id === id; })
+             : { title: '', desc: '', gradeId: t.gradeIds[0], due: today() };
+  modal(id ? 'تعديل الواجب' : 'واجب جديد',
+    fld('عنوان الواجب', 'h_title', h.title) + txt('الوصف والمطلوب', 'h_desc', h.desc) +
+    '<div class="two">' +
+      sel('الصف', 'h_grade', t.gradeIds.map(function (g) { return { v: g, l: gradeName(g) }; }), h.gradeId) +
+      fld('تاريخ التسليم', 'h_due', h.due, 'date') + '</div>' +
+    '<div class="hint">المبحث: ' + esc(subjectName(t.subjectId)) + ' (مبحثك المسند)</div>',
+    function () {
+      if (val('h_title').length < 3) { toast('العنوان قصير جداً', true); return false; }
+      if (val('h_desc').length < 5) { toast('اكتب وصف الواجب', true); return false; }
+      if (!teacherOwnsGrade(t, val('h_grade'))) { toast('هذا الصف غير مسند إليك', true); return false; }
+      var data = { title: val('h_title'), desc: val('h_desc'), gradeId: val('h_grade'),
+        due: val('h_due'), subjectId: t.subjectId, teacherId: t.id, created: today() };
+      if (id) Object.assign(DB.homework.find(function (x) { return x.id === id; }), data);
+      else DB.homework.unshift(Object.assign({ id: uid() }, data));
+      saveDB(); toast(id ? 'تم التعديل' : 'تم نشر الواجب'); rerender();
+    });
+}
+function delHw(id) {
+  DB.homework = DB.homework.filter(function (h) { return h.id !== id; });
+  saveDB(); rerender(); toast('تم حذف الواجب');
+}
+
+/* ---------------- ملاحظات الطلبة ---------------- */
+function pgTNotes() {
+  var t = me();
+  var list = DB.notes.filter(function (n) { return n.teacherId === t.id; });
+  return '<div class="between" style="margin-bottom:1rem"><h2>ملاحظات الطلبة</h2>' +
+    '<button class="btn btn-sm" onclick="addNote()">＋ ملاحظة</button></div>' +
+    (list.length
+      ? '<div class="tablecard"><div class="tscroll"><table><thead><tr>' +
+        '<th class="nosort">الطالب</th><th class="nosort">الملاحظة</th>' +
+        '<th class="nosort">التاريخ</th><th class="nosort"></th></tr></thead><tbody>' +
+        list.map(function (n) {
+          var s = studentById(n.studentId);
+          return '<tr><td>' + esc(s ? s.name : '—') + '</td><td>' + esc(n.body) + '</td>' +
+            '<td class="tabular xsmall">' + fmtDate(n.date) + '</td>' +
+            '<td><button class="btn btn-ghost btn-sm" onclick="delNote(\'' + n.id + '\')">✕</button></td></tr>';
+        }).join('') + '</tbody></table></div></div>'
+      : '<div class="empty">لا توجد ملاحظات</div>');
+}
+function addNote() {
+  var t = me();
+  var st = teacherStudents(t);
+  if (!st.length) { toast('لا يوجد طلبة في صفوفك', true); return; }
+  modal('ملاحظة على طالب',
+    sel('الطالب', 'n_st', st.map(function (s) {
+      return { v: s.id, l: s.name + ' — ' + gradeName(s.gradeId) };
+    }), st[0].id) +
+    txt('نص الملاحظة', 'n_body') +
+    '<div class="hint">تظهر الملاحظة لولي أمر الطالب.</div>',
+    function () {
+      if (val('n_body').length < 3) { toast('اكتب نص الملاحظة', true); return false; }
+      DB.notes.unshift({ id: uid(), studentId: val('n_st'), teacherId: t.id, body: val('n_body'), date: today() });
+      saveDB(); toast('تمت إضافة الملاحظة'); rerender();
+    });
+}
+function delNote(id) {
+  DB.notes = DB.notes.filter(function (n) { return n.id !== id; });
+  saveDB(); rerender();
+}
+
+/* ============================================================
+   js/views-student.js
+   ============================================================ */
+/* ============================================================
+   views-student.js — بوابتا الطالب وولي الأمر (اطّلاع فقط)
+   نفس الدوال تخدم البوابتين، بتمرير معرّف الطالب.
+   ============================================================ */
+
+/* الطالب الحالي: نفسه إن كان طالباً، أو الابن المختار إن كان ولي أمر */
+function currentChild() {
+  if (SESSION.role === 'STUDENT') return SESSION.id;
+  var p = parentById(SESSION.id);
+  if (!p || !p.studentIds.length) return null;
+  if (SESSION.child && p.studentIds.indexOf(SESSION.child) !== -1) return SESSION.child;
+  return p.studentIds[0];
+}
+
+/* ---------------- الملخص ---------------- */
+function pgChildDash() {
+  var id = currentChild();
+  var s = studentById(id);
+  if (!s) return '<div class="empty">لا يوجد طالب مرتبط بهذا الحساب</div>';
+  var a = attendanceStats(id), avg = studentAverage(id);
+  var hw = homeworkForGrade(s.gradeId).filter(function (h) { return new Date(h.due) >= new Date(today()); });
+
+  return '<div class="card pad ledger up"><div class="row" style="gap:1rem">' +
+      '<div class="avatar" style="width:58px;height:58px;font-size:1.15rem">' + esc(initials(s.name)) + '</div>' +
+      '<div><h2>' + esc(s.name) + '</h2><div class="muted small tabular">' + esc(s.nationalId) + ' · ' +
+      esc(gradeName(s.gradeId)) + ' — شعبة ' + esc(sectionName(s.sectionId)) + '</div></div></div></div>' +
+
+    '<div class="stats mt">' +
+      stat(a.rate + '%', 'نسبة الحضور', '📅') + stat(a.ABSENT, 'أيام الغياب', '⚠️') +
+      stat(avg.toFixed(1), 'المعدل العام', '📈') + stat(hw.length, 'واجبات قادمة', '📝') +
+      stat(avg >= PASS_MARK ? 'ناجح' : 'راسب', 'الوضع الحالي', '🏅') + '</div>' +
+
+    '<div class="grid mt2" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">' +
+      '<div class="card pad"><h4>العلامات حسب المبحث</h4><div class="barlist mt">' +
+        DB.subjects.map(function (sub) {
+          var t = studentTotal(id, sub.id);
+          return '<div><div class="between xsmall"><span>' + esc(sub.name) + '</span>' +
+            '<b class="tabular">' + t + '/100</b></div>' +
+            bar(t, t < PASS_MARK ? 'var(--bad)' : 'var(--ink)') + '</div>';
+        }).join('') + '</div></div>' +
+
+      '<div class="card pad"><h4>الواجبات القريبة</h4>' +
+        (hw.length ? hw.slice(0, 5).map(function (h) {
+          return '<div style="padding:.55rem 0;border-bottom:1px solid var(--line)">' +
+            '<div class="between"><b class="small">' + esc(h.title) + '</b>' +
+            '<span class="badge b-warn xsmall tabular">' + fmtDate(h.due) + '</span></div>' +
+            '<div class="xsmall muted">' + esc(subjectName(h.subjectId)) + '</div></div>';
+        }).join('') : '<div class="empty small">لا توجد واجبات قادمة</div>') + '</div></div>';
+}
+
+/* ---------------- الحضور ---------------- */
+function pgChildAtt() {
+  var id = currentChild();
+  if (!id) return '<div class="empty">لا يوجد طالب</div>';
+  var a = attendanceStats(id);
+  var rows = DB.attendance.filter(function (x) { return x.studentId === id; })
+    .sort(function (x, y) { return y.date.localeCompare(x.date); });
+
+  return '<div class="stats" style="margin-bottom:1rem">' +
+      stat(a.rate + '%', 'نسبة الحضور', '📅') + stat(a.PRESENT, 'أيام حضور', '✅') +
+      stat(a.ABSENT, 'غياب', '❌') + stat(a.LATE, 'تأخير', '🕐') + stat(a.EXCUSED, 'بعذر', '📄') + '</div>' +
+    dataTable('catt', {
+      cols: [
+        { h: 'التاريخ', text: function (r) { return r.date; },
+          cell: function (r) { return '<span class="tabular">' + fmtDate(r.date) + '</span>'; } },
+        { h: 'اليوم', text: function (r) { return weekday(r.date); } },
+        { h: 'الحالة', text: function (r) { return ATT[r.status].ar; },
+          cell: function (r) { return '<span class="badge ' + ATT[r.status].cls + '">' + ATT[r.status].ar + '</span>'; } }
+      ],
+      rows: rows,
+      filters: [{ key: 's', label: 'الحالة',
+        options: Object.keys(ATT).map(function (k) { return { v: k, l: ATT[k].ar }; }),
+        match: function (r, v) { return r.status === v; } }]
+    });
+}
+
+/* ---------------- العلامات ---------------- */
+function pgChildGrades() {
+  var id = currentChild();
+  if (!id) return '<div class="empty">لا يوجد طالب</div>';
+  var avg = studentAverage(id);
+  var passed = DB.subjects.filter(function (s) { return studentTotal(id, s.id) >= PASS_MARK; }).length;
+
+  return '<div class="stats" style="margin-bottom:1rem">' +
+      stat(avg.toFixed(1), 'المعدل العام', '📈') +
+      stat(passed + '/' + DB.subjects.length, 'مباحث ناجحة', '✅') +
+      stat(gradeLabel(avg), 'التقدير', '🏅') + '</div>' +
+
+    '<div class="tablecard"><div class="tscroll"><table><thead><tr><th class="nosort">المبحث</th>' +
+      CATS.map(function (c) {
+        return '<th class="nosort center">' + c.ar + ' <span class="xsmall muted">(' + c.max + ')</span></th>';
+      }).join('') +
+      '<th class="nosort center">المجموع</th><th class="nosort center">التقدير</th></tr></thead><tbody>' +
+      DB.subjects.map(function (sub) {
+        var t = studentTotal(id, sub.id);
+        return '<tr><td><b>' + esc(sub.name) + '</b></td>' +
+          CATS.map(function (c) {
+            var r = scoreOf(id, sub.id, c.k);
+            return '<td class="tabular center">' + (r ? r.score : 0) + '</td>';
+          }).join('') +
+          '<td class="center"><div class="row" style="justify-content:center">' +
+          bar(t, t < PASS_MARK ? 'var(--bad)' : 'var(--ink)', '60px') +
+          '<b class="tabular">' + t + '</b></div></td>' +
+          '<td class="center"><span class="badge ' + (t >= PASS_MARK ? 'b-ok' : 'b-bad') + '">' +
+          gradeLabel(t) + '</span></td></tr>';
+      }).join('') + '</tbody></table></div></div>';
+}
+
+/* ---------------- الواجبات ---------------- */
+function pgChildHw() {
+  var id = currentChild();
+  var s = studentById(id);
+  if (!s) return '<div class="empty">لا يوجد طالب</div>';
+  var list = homeworkForGrade(s.gradeId);
+
+  return '<h2 style="margin-bottom:1rem">الواجبات المطلوبة</h2>' +
+    '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(310px,1fr))">' +
+    (list.length ? list.map(function (h) {
+      var late = new Date(h.due) < new Date(today());
+      return '<div class="card pad ledger"><div class="between"><b>' + esc(h.title) + '</b>' +
+        '<span class="badge ' + (late ? 'b-bad' : 'b-ok') + ' xsmall tabular">' + fmtDate(h.due) + '</span></div>' +
+        '<div class="xsmall muted mt">' + esc(subjectName(h.subjectId)) + ' · ' + esc(teacherName(h.teacherId)) + '</div>' +
+        '<p class="small mt">' + esc(h.desc) + '</p>' +
+        (late ? '<div class="xsmall" style="color:var(--bad);margin-top:.4rem">انتهى موعد التسليم</div>' : '') +
+        '</div>';
+    }).join('') : '<div class="empty">لا توجد واجبات حالياً</div>') + '</div>';
+}
+
+/* ---------------- ملاحظات المعلمين ---------------- */
+function pgNotesRead() {
+  var id = currentChild();
+  var list = DB.notes.filter(function (n) { return n.studentId === id; });
+  return '<h2 style="margin-bottom:1rem">ملاحظات المعلمين</h2>' +
+    (list.length ? list.map(function (n) {
+      return '<div class="card pad ledger" style="margin-bottom:.8rem"><div class="between">' +
+        '<b>' + esc(teacherName(n.teacherId)) + '</b>' +
+        '<span class="xsmall muted tabular">' + fmtDate(n.date) + '</span></div>' +
+        '<p class="small mt">' + esc(n.body) + '</p></div>';
+    }).join('') : '<div class="empty">لا توجد ملاحظات مسجلة</div>');
+}
+
+/* ---------------- الإعلانات ---------------- */
+function pgAnnRead() {
+  return '<h2 style="margin-bottom:1rem">إعلانات المدرسة</h2>' +
+    (DB.announcements.length ? DB.announcements.map(function (a) {
+      return '<div class="card pad ledger" style="margin-bottom:.8rem"><div class="between"><div class="row">' +
+        '<b>' + esc(a.title) + '</b>' +
+        (a.pinned ? '<span class="badge b-warn xsmall">مثبت</span>' : '') + '</div>' +
+        '<span class="xsmall muted tabular">' + fmtDate(a.date) + '</span></div>' +
+        '<p class="small mt">' + esc(a.body) + '</p></div>';
+    }).join('') : '<div class="empty">لا توجد إعلانات</div>');
+}
+
+/* ---------------- الشهادة ---------------- */
+function pgCertView() {
+  var id = currentChild();
+  if (!id) return '<div class="empty">لا يوجد طالب</div>';
+  return '<div class="between noprint" style="margin-bottom:1rem"><h2>الشهادة النهائية</h2>' +
+    '<button class="btn" onclick="window.print()">⎙ طباعة / حفظ PDF</button></div>' +
+    certificate(id);
+}
+
+/* ============================================================
+   shell.js — الهيكل والتوجيه
+   ============================================================ */
+/* ============================================================
+   shell.js — الهيكل والتوجيه لنسخة الملف الواحد
+   ثلاث شاشات داخل الملف نفسه: الرئيسية ← الدخول ← لوحة التحكم
+   التنقل عبر العنوان (#) حتى يبقى المكان محفوظاً عند التحديث.
+   ============================================================ */
+var SESSION = null;
+var PAGE = null;
+var CUR_PORTAL = 'ADMIN';
+
+var PORTAL_META = {
+  ADMIN:   { title: 'الإدارة',   icon: '🏛',  label: 'اسم المستخدم', demo: 'admin',       pw: 'Admin@1234' },
+  TEACHER: { title: 'المعلمين',  icon: '📘',  label: 'اسم المستخدم', demo: 'teacher1',    pw: 'Teacher@1234' },
+  STUDENT: { title: 'الطالب',    icon: '🎒',  label: 'رقم الهوية',   demo: '400000000',   pw: 'Student@123' },
+  PARENT:  { title: 'ولي الأمر', icon: '👨‍👩‍👦', label: 'رقم الجوال',   demo: '0599888777',  pw: 'Parent@1234' }
+};
+
+/* قوائم التنقل لكل دور: [المفتاح, الأيقونة, العنوان, الدالة] */
+var MENUS = {
+  ADMIN: [
+    ['profile',    '🏫', 'ملف المدرسة',    pgProfile],
+    ['dash',       '📊', 'لوحة المؤشرات',  pgDash],
+    ['students',   '🎓', 'الطلبة',         pgStudents],
+    ['teachers',   '📘', 'المعلمون',       pgTeachers],
+    ['attendance', '📅', 'الحضور',         pgAttendanceAdmin],
+    ['grades',     '📈', 'العلامات',       pgGradesAdmin],
+    ['homework',   '📝', 'الواجبات',       pgHomeworkAdmin],
+    ['reports',    '📑', 'التقارير',       pgReports],
+    ['certs',      '🏅', 'الشهادات',       pgCerts],
+    ['ann',        '📢', 'الإعلانات',      pgAnnAdmin],
+    ['settings',   '⚙️', 'الإعدادات',      pgSettings]
+  ],
+  TEACHER: [
+    ['tdash',   '📊', 'لوحتي',          pgTDash],
+    ['tatt',    '📅', 'رصد الحضور',     pgTAtt],
+    ['tgrades', '📈', 'رصد العلامات',   pgTGrades],
+    ['thw',     '📝', 'الواجبات',       pgTHw],
+    ['tnotes',  '🗒', 'ملاحظات الطلبة', pgTNotes]
+  ],
+  STUDENT: [
+    ['sdash',   '📊', 'ملخصي',      pgChildDash],
+    ['satt',    '📅', 'حضوري',      pgChildAtt],
+    ['sgrades', '📈', 'علاماتي',    pgChildGrades],
+    ['shw',     '📝', 'واجباتي',    pgChildHw],
+    ['sann',    '📢', 'الإعلانات',  pgAnnRead],
+    ['scert',   '🏅', 'شهادتي',     pgCertView]
+  ],
+  PARENT: [
+    ['pdash',   '📊', 'ملخص الابن',       pgChildDash],
+    ['patt',    '📅', 'الحضور',           pgChildAtt],
+    ['pgrades', '📈', 'العلامات',         pgChildGrades],
+    ['phw',     '📝', 'الواجبات',         pgChildHw],
+    ['pnotes',  '🗒', 'ملاحظات المعلمين', pgNotesRead],
+    ['pann',    '📢', 'الإعلانات',        pgAnnRead],
+    ['pcert',   '🏅', 'الشهادة',          pgCertView]
+  ]
+};
+
+function menu() { return MENUS[SESSION.role]; }
+function menuItem(key) {
+  return menu().find(function (m) { return m[0] === key; });
+}
+
+/* ============================================================
+   التوجيه
+   ============================================================ */
+function go(path) {
+  if (location.hash === '#/' + path) route();
+  else location.hash = '/' + path;
+}
+function route() {
+  var parts = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+
+  if (parts[0] === 'login') {
+    CUR_PORTAL = PORTAL_META[parts[1]] ? parts[1] : 'ADMIN';
+    return screenLogin();
+  }
+  if (parts[0] === 'app') {
+    if (!SESSION) { go(''); return; }
+    PAGE = menuItem(parts[1]) ? parts[1] : menu()[0][0];
+    return render();
+  }
+  screenHome();
+}
+window.addEventListener('hashchange', route);
+
+function nav(key) {
+  if (menuItem(key)) { closeSide(); go('app/' + key); }
+}
+function goLogin(portal) { go('login/' + portal); }
+
+/* ============================================================
+   شاشة 1 — الرئيسية
+   ============================================================ */
+function screenHome() {
+  var s = DB.school;
+  $('#root').innerHTML =
+    '<div class="home"><header class="topbar">' +
+      '<div class="brand"><div class="crest">' + esc(initials(s.name)) + '</div><div>' +
+        '<div style="font-family:Cairo;font-weight:700">' + esc(s.name) + '</div>' +
+        '<div class="xsmall muted">العام الدراسي ' + esc(s.year) + '</div></div></div>' +
+      '<div class="row">' +
+        (SESSION ? '<button class="btn btn-sm" onclick="go(\'app/' + menu()[0][0] + '\')">العودة إلى لوحتك ←</button>' : '') +
+        '<button class="btn btn-ghost btn-icon" onclick="toggleTheme()" aria-label="الوضع الليلي">◐</button>' +
+      '</div></header>' +
+
+    '<main class="wrap" style="flex:1">' +
+      '<div class="up" style="max-width:640px"><h1 style="font-size:2.1rem">بوابة النظام المدرسي</h1>' +
+      '<p class="muted mt" style="font-size:1.02rem">اختر البوابة المناسبة للدخول. كل بوابة تعرض ما يخص صاحبها فقط — ' +
+      'الإدارة ترى كل شيء، والمعلم يرى صفوفه، والطالب وولي أمره يريان سجلاً للاطلاع فقط.</p></div>' +
+
+      '<section class="portals">' +
+        '<article class="portal ledger up" onclick="expandAdmin(event)" style="animation-delay:.05s">' +
+          '<div class="ic">🏛</div><h3>إدارة المدرسة</h3>' +
+          '<p>الطلبة والمعلمون والحضور والعلامات والتقارير والشهادات وإعدادات المدرسة.</p>' +
+          '<div class="go" id="adminGo">اضغط لعرض الخيارات ←</div><div id="subs"></div></article>' +
+
+        '<article class="portal ledger up" onclick="goLogin(\'STUDENT\')" style="animation-delay:.12s">' +
+          '<div class="ic">🎒</div><h3>الطالب</h3>' +
+          '<p>الحضور، الواجبات، العلامات، الإعلانات، والشهادة النهائية — للاطلاع فقط.</p>' +
+          '<div class="go">الدخول برقم الهوية ←</div></article>' +
+
+        '<article class="portal ledger up" onclick="goLogin(\'PARENT\')" style="animation-delay:.19s">' +
+          '<div class="ic">👨‍👩‍👦</div><h3>ولي الأمر</h3>' +
+          '<p>متابعة حضور الأبناء وعلاماتهم وواجباتهم وملاحظات المعلمين.</p>' +
+          '<div class="go">الدخول برقم الجوال ←</div></article>' +
+      '</section>' +
+
+      '<div class="card pad mt2 small muted"><b style="color:var(--text)">حسابات تجريبية:</b> ' +
+        'الإدارة <code>admin / Admin@1234</code> · المعلم <code>teacher1 / Teacher@1234</code> · ' +
+        'الطالب <code>400000000 / Student@123</code> · ولي الأمر <code>0599888777 / Parent@1234</code></div>' +
+    '</main></div>';
+  window.scrollTo(0, 0);
+}
+
+/* بطاقة الإدارة تتوسّع في مكانها */
+function expandAdmin(e) {
+  e.stopPropagation();
+  var box = $('#subs'), lbl = $('#adminGo');
+  if (box.innerHTML) { box.innerHTML = ''; lbl.textContent = 'اضغط لعرض الخيارات ←'; return; }
+  lbl.textContent = 'اختر الجهة:';
+  box.innerHTML = '<div class="subportals">' +
+    '<div class="sub" onclick="event.stopPropagation();goLogin(\'ADMIN\')">' +
+      '<b>الإدارة</b><span class="xsmall muted">صلاحية كاملة</span></div>' +
+    '<div class="sub" onclick="event.stopPropagation();goLogin(\'TEACHER\')">' +
+      '<b>المعلمون</b><span class="xsmall muted">الصفوف المسندة</span></div></div>';
+}
+
+/* ============================================================
+   شاشة 2 — تسجيل الدخول
+   ============================================================ */
+function screenLogin() {
+  var m = PORTAL_META[CUR_PORTAL];
+  $('#root').innerHTML =
+    '<div class="loginwrap"><div class="loginbox up">' +
+      '<div class="between" style="margin-bottom:1rem">' +
+        '<button class="btn btn-ghost btn-sm" onclick="go(\'\')">→ رجوع</button>' +
+        '<button class="btn btn-ghost btn-icon" onclick="toggleTheme()" aria-label="الوضع الليلي">◐</button></div>' +
+
+      '<div class="card pad ledger">' +
+        '<div class="center" style="margin-bottom:1.2rem"><div style="font-size:2rem">' + m.icon + '</div>' +
+          '<h2>بوابة ' + esc(m.title) + '</h2>' +
+          '<div class="xsmall muted">' + esc(DB.school.name) + '</div></div>' +
+
+        '<label class="field"><span>' + esc(m.label) + '</span>' +
+          '<input class="input tabular" id="lid" autocomplete="username" value="' + esc(m.demo) + '"></label>' +
+
+        '<label class="field"><span>كلمة المرور</span><div style="position:relative">' +
+          '<input class="input" id="lpw" type="password" autocomplete="current-password" ' +
+            'style="padding-left:2.5rem" value="' + esc(m.pw) + '">' +
+          '<button type="button" onclick="togglePw()" aria-label="إظهار كلمة المرور" ' +
+            'style="position:absolute;left:.4rem;top:50%;transform:translateY(-50%);' +
+            'background:none;border:none;cursor:pointer;font-size:1rem"><span id="eye">👁</span></button>' +
+        '</div></label>' +
+
+        '<div class="err" id="lerr">بيانات الدخول غير صحيحة</div>' +
+        '<button class="btn" style="width:100%;margin-top:.5rem" onclick="doLogin()">تسجيل الدخول</button>' +
+        '<div class="hint center mt">البيانات التجريبية معبأة مسبقاً — اضغط دخول مباشرة</div>' +
+      '</div></div></div>';
+
+  ['lid', 'lpw'].forEach(function (id) {
+    $('#' + id).addEventListener('keydown', function (e) { if (e.key === 'Enter') doLogin(); });
+  });
+  $('#lid').focus();
+  window.scrollTo(0, 0);
+}
+function togglePw() {
+  var i = $('#lpw');
+  i.type = i.type === 'password' ? 'text' : 'password';
+  $('#eye').textContent = i.type === 'password' ? '👁' : '🙈';
+}
+function doLogin() {
+  var u = Auth.login(CUR_PORTAL, $('#lid').value, $('#lpw').value);
+  if (!u) { $('#lerr').classList.add('show'); $('#lpw').focus(); return; }
+  SESSION = u;
+  go('app/' + MENUS[u.role][0][0]);
+}
+
+/* الخروج داخل الملف الواحد: تنظيف الجلسة والعودة للرئيسية */
+Auth.logout = function () {
+  Store.clearSession();
+  SESSION = null;
+  go('');
+};
+
+/* ============================================================
+   شاشة 3 — لوحة التحكم
+   ============================================================ */
+function render() {
+  var item = menuItem(PAGE) || menu()[0];
+  PAGE = item[0];
+
+  $('#root').innerHTML =
+    '<div class="shell">' +
+      '<div class="backdrop" id="bd" onclick="closeSide()"></div>' +
+      '<aside class="side" id="side">' +
+        '<div class="who row"><div class="avatar">' + esc(initials(SESSION.name)) + '</div>' +
+          '<div style="min-width:0">' +
+            '<div style="font-family:Cairo;font-weight:700;font-size:.92rem;white-space:nowrap;' +
+              'overflow:hidden;text-overflow:ellipsis">' + esc(SESSION.name) + '</div>' +
+            '<div class="xsmall muted">' + ROLE_AR[SESSION.role] + '</div></div></div>' +
+        menu().map(function (m) {
+          return '<div class="nav' + (PAGE === m[0] ? ' active' : '') + '" onclick="nav(\'' + m[0] + '\')">' +
+            '<span class="ni">' + m[1] + '</span>' + esc(m[2]) + '</div>';
+        }).join('') +
+        '<div style="flex:1"></div>' +
+        '<div class="nav" onclick="go(\'\')"><span class="ni">🏠</span>الصفحة الرئيسية</div>' +
+        '<div class="nav" onclick="Auth.logout()"><span class="ni">⏻</span>تسجيل الخروج</div>' +
+      '</aside>' +
+      '<div class="main">' +
+        '<div class="head"><div class="row">' +
+          '<button class="btn btn-ghost btn-icon" id="burger" onclick="openSide()" aria-label="القائمة">☰</button>' +
+          '<h3>' + esc(item[2]) + '</h3></div>' +
+          '<div class="row">' + (SESSION.role === 'PARENT' ? childPicker() : '') +
+            '<span class="badge b-ink xsmall">' + esc(DB.school.year) + '</span>' +
+            '<button class="btn btn-ghost btn-icon" onclick="toggleTheme()" aria-label="الوضع الليلي">◐</button>' +
+          '</div></div>' +
+        '<div class="content" id="page"></div>' +
+      '</div></div>';
+
+  rerender();
+  window.scrollTo(0, 0);
+}
+
+/* إعادة رسم محتوى الصفحة فقط — أسرع، ويحافظ على مؤشر البحث */
+function rerender(keepFocus) {
+  var active = document.activeElement;
+  var wasSearch = keepFocus && active && active.tagName === 'INPUT' && active.placeholder;
+  var caret = wasSearch ? active.selectionStart : null;
+
+  var item = menuItem(PAGE);
+  $('#page').innerHTML = item ? item[3]() : '<div class="empty">الصفحة غير متاحة</div>';
+
+  if (wasSearch) {
+    var box = $('#page input[placeholder]');
+    if (box) { box.focus(); try { box.setSelectionRange(caret, caret); } catch (e) { } }
+  }
+}
+
+/* القائمة الجانبية على الجوال */
+function openSide() { $('#side').classList.add('open'); $('#bd').classList.add('on'); }
+function closeSide() {
+  var s = $('#side'), b = $('#bd');
+  if (s) s.classList.remove('open');
+  if (b) b.classList.remove('on');
+}
+
+/* مبدّل الأبناء لولي الأمر */
+function childPicker() {
+  var p = parentById(SESSION.id);
+  if (!p || !p.studentIds.length) return '';
+  var cur = currentChild();
+  return '<select class="input" style="width:auto" onchange="pickChild(this.value)">' +
+    p.studentIds.map(function (id) {
+      var s = studentById(id);
+      return s ? '<option value="' + id + '"' + (cur === id ? ' selected' : '') + '>' + esc(s.name) + '</option>' : '';
+    }).join('') + '</select>';
+}
+function pickChild(id) {
+  SESSION.child = id;
+  Store.setSession(SESSION);
+  render();
+}
+
+/* ============================================================
+   الإقلاع
+   ============================================================ */
+(function () {
+  initDB();
+  SESSION = Store.getSession();
+  route();
+  window.addEventListener('resize', function () { if (window.innerWidth > 920) closeSide(); });
+})();
+
+</script>
+</body>
+</html>
